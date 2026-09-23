@@ -10,7 +10,7 @@ import Animated, {
 
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, motion, primitives, radius, space, stroke } from '../tokens';
+import { component, motion, pieceArt, radius, roles, space, stroke } from '../tokens';
 import { Tappable } from './tappable';
 
 export type ToggleProps = {
@@ -23,7 +23,7 @@ export type ToggleProps = {
 /** Toggle (component.toggle): green when on, gray when off, cream knob that slides in `motion.duration.knob`. */
 export function Toggle({ value, onChange, small, accessibilityLabel }: ToggleProps) {
   const m = small ? component.toggle.sm : component.toggle;
-  const tone = value ? primitives.green : primitives.gray;
+  const tone = value ? roles.toggle.on : roles.toggle.off;
   const reduced = useReducedMotion();
   const x = useSharedValue(value ? m.travel : 0);
 
@@ -61,8 +61,13 @@ export function Toggle({ value, onChange, small, accessibilityLabel }: TogglePro
 /** Settings row (section 05): wood pill with the label on the left and the toggle on the right. */
 export function ToggleRow({ label, ...toggle }: Omit<ToggleProps, 'accessibilityLabel'> & { label: string }) {
   return (
-    <Glossy tone={primitives.wood} depth="chip" step={4} radius={radius.chip} contentStyle={styles.row}>
-      <OutlinedText variant="label" outline={primitives.wood.s} style={styles.rowLabel}>
+    <Glossy
+      tone={roles.material.wood}
+      depth="chip"
+      step={component.iconBtn.step}
+      radius={radius.chip}
+      contentStyle={styles.row}>
+      <OutlinedText variant="label" outline={roles.material.wood.s} style={styles.rowLabel}>
         {label}
       </OutlinedText>
       <Toggle {...toggle} accessibilityLabel={label} />
@@ -76,23 +81,23 @@ const styles = StyleSheet.create({
     borderWidth: stroke.border,
     overflow: 'hidden',
     justifyContent: 'center',
-    boxShadow: 'inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.15)',
+    boxShadow: pieceArt.toggle.trackInset,
   },
   knob: {
     position: 'absolute',
-    left: 2,
-    backgroundColor: primitives.cream.l,
+    left: pieceArt.toggle.knobInset,
+    backgroundColor: roles.material.cream.l,
     borderWidth: stroke.border,
-    borderColor: primitives.cream.s,
-    boxShadow: `0 2px 0 ${primitives.cream.s}`,
+    borderColor: roles.material.cream.s,
+    boxShadow: `0 ${space.hair}px 0 ${roles.material.cream.s}`,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: space.inset.chip[0],
-    paddingLeft: space.md,
-    paddingRight: space.xs,
+    paddingLeft: pieceArt.toggle.rowPadL,
+    paddingRight: pieceArt.toggle.rowPadR,
   },
-  rowLabel: { fontSize: component.button.md.font + 1, textTransform: 'none' },
+  rowLabel: { fontSize: pieceArt.toggle.rowFont, textTransform: 'none' },
 });

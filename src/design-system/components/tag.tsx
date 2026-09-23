@@ -2,17 +2,12 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, primitives, semantic } from '../tokens';
+import { component, pieceArt, roles } from '../tokens';
 
 /** new = pink "NOVO", discount = red "−50%", favorite = gold "★", featured = gold "EM DESTAQUE". */
 export type TagKind = 'new' | 'discount' | 'favorite' | 'featured';
 
-const TONES = {
-  new: semantic.surface.badgeNew,
-  discount: primitives.red,
-  favorite: primitives.gold,
-  featured: primitives.gold,
-} as const;
+const TONES = roles.tag;
 
 /** Small seal (component.tag): 18px high, radius 8, tilted −4° except the "EM DESTAQUE" label. */
 export function Tag({
@@ -44,6 +39,6 @@ export function Tag({
 
 const styles = StyleSheet.create({
   self: { alignSelf: 'flex-start' },
-  face: { height: component.tag.h, paddingHorizontal: component.tag.px - 2, justifyContent: 'center' },
-  text: { fontSize: component.tag.font, lineHeight: component.tag.font + 3 },
+  face: { height: component.tag.h, paddingHorizontal: pieceArt.tag.padX, justifyContent: 'center' },
+  text: { fontSize: component.tag.font, lineHeight: pieceArt.tag.lineHeight },
 });

@@ -10,6 +10,8 @@ export type GlossyProps = {
   depth?: DepthName;
   /** Overrides the step from `depth` (component tokens carry their own, e.g. booster 4). */
   step?: number;
+  /** Step colour when the design uses a different tone than the border (hub hero, booster rail). */
+  stepColor?: string;
   radius?: number;
   pressed?: boolean;
   /** Disabled pieces lose shine and step (state.disabled). */
@@ -28,6 +30,7 @@ export function Glossy({
   tone,
   depth: depthName = 'button',
   step: stepOverride,
+  stepColor,
   radius = radii.button,
   pressed = false,
   flat = false,
@@ -36,7 +39,7 @@ export function Glossy({
   children,
 }: GlossyProps) {
   const step = flat ? 0 : (stepOverride ?? depth[depthName].step);
-  const lift = pressed || flat ? 'none' : `0 ${step}px 0 ${tone.s}, ${dropShadow[depthName]}`;
+  const lift = pressed || flat ? 'none' : `0 ${step}px 0 ${stepColor ?? tone.s}, ${dropShadow[depthName]}`;
 
   return (
     <View

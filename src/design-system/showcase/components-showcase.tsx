@@ -58,7 +58,22 @@ const NAV: NavItem[] = [
   { key: 'loja', icon: 'shopping-bag', label: 'Loja' },
   { key: 'perfil', icon: 'user', label: 'Perfil' },
 ];
-const POPUPS: { intent: PopupIntent; title: string; body: string; cta: string; ctaIntent: ButtonIntent }[] = [
+const POPUPS: {
+  intent: PopupIntent;
+  title: string;
+  body: string;
+  cta: string;
+  ctaIntent: ButtonIntent;
+  secondary?: string;
+}[] = [
+  {
+    intent: 'info',
+    title: 'Anúncio',
+    body: 'O anúncio não carregou. Sua recompensa continua guardada.',
+    cta: 'Tentar de novo',
+    ctaIntent: 'ad',
+    secondary: 'Agora não',
+  },
   {
     intent: 'warning',
     title: 'Faltam gemas',
@@ -187,6 +202,7 @@ export function ComponentsShowcase({
           subtitle="Ganha o dobro de gemas hoje"
           icon="whole-word"
           cta="Jogar"
+          glow
           onPress={() => {}}
         />
         <View style={styles.wrap}>
@@ -257,7 +273,8 @@ export function ComponentsShowcase({
             title={p.title}
             intent={p.intent}
             onClose={() => {}}
-            actions={<Button label={p.cta} intent={p.ctaIntent} size="md" fullWidth style={styles.flex} />}>
+            primary={{ label: p.cta, intent: p.ctaIntent, onPress: () => {} }}
+            secondary={p.secondary ? { label: p.secondary, onPress: () => {} } : undefined}>
             <OutlinedText variant="small" style={styles.centerText}>
               {p.body}
             </OutlinedText>

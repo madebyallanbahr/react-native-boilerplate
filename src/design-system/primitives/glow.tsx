@@ -2,7 +2,6 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -10,7 +9,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { glow } from '../tokens';
+import { ease } from '../motion';
+import { glow, motionArt } from '../tokens';
 
 export type GlowKind = 'ready' | 'reward' | 'ad' | 'premium' | 'alert';
 
@@ -40,7 +40,7 @@ export function Glow({ kind, radius, active = true, style, children }: GlowProps
   useEffect(() => {
     if (!active || reduced) return;
     pulse.value = withRepeat(
-      withTiming(0.45, { duration: g.pulse / 2, easing: Easing.inOut(Easing.ease) }),
+      withTiming(motionArt.glowPulseMin, { duration: g.pulse / 2, easing: ease('inOut') }),
       -1,
       true,
     );

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Glass } from '../primitives/glass';
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, primitives, state, type Trio } from '../tokens';
+import { component, roles, state, type Trio } from '../tokens';
 import { Tappable } from './tappable';
 
 export type ChipProps = {
@@ -18,7 +18,7 @@ export type ChipProps = {
  * Category / filter chip (component.chip, section 03 hub). Selected: glossy in the category colour, rises 2px
  * and keeps its step. Idle: dark glass with a light edge.
  */
-export function Chip({ label, selected, tone = primitives.gold, onPress }: ChipProps) {
+export function Chip({ label, selected, tone = roles.selected, onPress }: ChipProps) {
   return (
     <Tappable onPress={onPress} height={component.chip.h} accessibilityLabel={label}>
       {(pressed) =>
@@ -37,7 +37,7 @@ export function Chip({ label, selected, tone = primitives.gold, onPress }: ChipP
           </View>
         ) : (
           <Glass radius={component.chip.r} style={[styles.face, pressed && styles.sunk]}>
-            <OutlinedText variant="caption" color={primitives.white} style={styles.text}>
+            <OutlinedText variant="caption" color={roles.white} style={styles.text}>
               {label}
             </OutlinedText>
           </Glass>

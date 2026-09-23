@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Glossy } from '../primitives/glossy';
 import { Icon, type IconName } from '../primitives/icon';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, primitives, semantic, type Trio } from '../tokens';
+import { component, pieceArt, roles, semantic, space, type Trio } from '../tokens';
 import { Tappable } from './tappable';
 
 export type ListRowProps = {
@@ -18,17 +18,10 @@ export type ListRowProps = {
 };
 
 /** List row (component.listRow): cream, 44px, optional icon block on the left and a trailing slot. */
-export function ListRow({
-  title,
-  subtitle,
-  icon,
-  iconTone = primitives.cyan,
-  trailing,
-  onPress,
-}: ListRowProps) {
+export function ListRow({ title, subtitle, icon, iconTone = roles.info, trailing, onPress }: ListRowProps) {
   const r = component.listRow;
   const body = (pressed: boolean) => (
-    <Glossy tone={primitives.cream} depth="chip" radius={r.r} pressed={pressed} contentStyle={styles.row}>
+    <Glossy tone={roles.material.cream} depth="chip" radius={r.r} pressed={pressed} contentStyle={styles.row}>
       {icon && (
         <Glossy
           tone={iconTone}
@@ -36,7 +29,7 @@ export function ListRow({
           step={0}
           radius={component.iconBtn.r - 2}
           contentStyle={styles.iconBox}>
-          <Icon name={icon} size={18} outline={iconTone.s} />
+          <Icon name={icon} size={pieceArt.listIcon.glyph} outline={iconTone.s} />
         </Glossy>
       )}
       <View style={styles.text}>
@@ -69,6 +62,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: component.listRow.gap,
   },
-  iconBox: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
-  text: { flex: 1, paddingVertical: 4 },
+  iconBox: {
+    width: pieceArt.listIcon.size,
+    height: pieceArt.listIcon.size,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: { flex: 1, paddingVertical: space.xxs },
 });

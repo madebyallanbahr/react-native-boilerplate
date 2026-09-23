@@ -1,7 +1,7 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { OutlinedText, textVariants } from '../primitives/outlined-text';
-import { component, font, primitives, semantic, stroke } from '../tokens';
+import { component, font, roles, semantic, stroke } from '../tokens';
 
 export type FieldProps = {
   label: string;
@@ -35,7 +35,7 @@ export function Field({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={primitives.cream.s}
+        placeholderTextColor={roles.material.cream.s}
         multiline={multiline}
         maxLength={maxLength}
         accessibilityLabel={label}
@@ -67,8 +67,8 @@ const styles = StyleSheet.create({
     paddingVertical: component.field.px / 2,
     borderRadius: component.field.r,
     borderWidth: stroke.border,
-    borderColor: primitives.cream.s,
-    backgroundColor: primitives.cream.l,
+    borderColor: roles.material.cream.s,
+    backgroundColor: roles.material.cream.l,
     boxShadow: component.socket.inset,
   },
   counter: { alignSelf: 'flex-end' },

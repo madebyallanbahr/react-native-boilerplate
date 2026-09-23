@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, primitives, semantic, stroke, type Trio } from '../tokens';
+import { component, pieceArt, roles, semantic, space, stroke, type Trio } from '../tokens';
 
 /**
  * Socket (component.socket): the empty cell shared by every board — sunken, with a dot in the middle that
@@ -19,7 +19,7 @@ export function Socket({
   style?: StyleProp<ViewStyle>;
 }) {
   const s = component.socket;
-  const dot = Math.max(4, Math.round(size * 0.1));
+  const dot = Math.max(space.xxs, Math.round(size * pieceArt.tileDot));
   return (
     <View
       style={[
@@ -55,14 +55,14 @@ export type TileProps = {
 export function Tile({
   size,
   label,
-  tone = primitives.cream,
+  tone = roles.material.cream,
   fontSize,
   radius = component.tile.r,
   step = component.numTile.cell.step,
   style,
 }: TileProps) {
-  const cream = tone === primitives.cream;
-  const fs = fontSize ?? Math.round(size * 0.5);
+  const cream = tone === roles.material.cream;
+  const fs = fontSize ?? Math.round(size * pieceArt.tileFont);
   return (
     <Glossy
       tone={tone}

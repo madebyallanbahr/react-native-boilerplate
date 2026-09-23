@@ -1,4 +1,4 @@
-import { primitives } from './theme';
+import { primitives, semantic } from './theme';
 
 /**
  * Values that the design draws in markup but that are not in theme.js (section 13).
@@ -55,4 +55,126 @@ export const surfaceArt = {
   walletInk: '#FFE9C7',
   /** Popup / booster-bar rail bottom shade. */
   railShade: 'rgba(0,0,0,.18)',
+} as const;
+
+/**
+ * UI roles the design assigns in markup but theme.js has no `semantic` key for.
+ * Components read these (or `semantic`) — never `primitives` directly.
+ */
+export const roles = {
+  /** Popup title tab by message (section 05 "Popup"). */
+  popupTab: {
+    warning: semantic.feedback.error,
+    offer: semantic.action.premium,
+    success: semantic.feedback.success,
+    info: semantic.feedback.info,
+    reward: semantic.action.purchase,
+  },
+  /** Seals (section 05 cardStates, "Toggles, barras e chips"). */
+  tag: {
+    new: semantic.surface.badgeNew,
+    discount: semantic.action.danger,
+    favorite: semantic.action.purchase,
+    featured: semantic.action.purchase,
+  },
+  material: {
+    cream: semantic.surface.content,
+    wood: semantic.surface.frame,
+    stone: semantic.action.disabled,
+  },
+  toggle: { on: semantic.feedback.success, off: semantic.action.disabled },
+  nav: { center: semantic.action.primary, active: semantic.action.purchase },
+  /** "Todos" chip and anything that is selected without a category. */
+  selected: semantic.action.purchase,
+  /** Booster bar rail and the popup/HUD frame colour. */
+  rail: primitives.crimson,
+  /** "Em breve" card. */
+  soon: semantic.surface.frame,
+  /** Default icon block for list rows. */
+  info: semantic.feedback.info,
+  plus: semantic.counter.empty,
+  /** Number-tile ink on cream and the HUD value inks. */
+  ink: { strong: semantic.text.onCream, soft: semantic.text.onCreamSoft },
+  white: semantic.text.onColor,
+  /** Dark glass material (bars and pills over a scene). */
+  glass: primitives.glass,
+  appBg: primitives.app.bg,
+  appDeep: primitives.app.bgDeep,
+} as const;
+
+/** MatchHud.dc.html values that theme.js does not carry. */
+export const hudArt = {
+  railStep: 6,
+  railShadow: '0 10px 14px rgba(0,0,0,.3)',
+  railShade: { height: 4, color: 'rgba(0,0,0,.18)' },
+  railGradientStops: [0, 0.6, 1],
+  gap: 9,
+  topGap: 8,
+  pause: {
+    size: 34,
+    r: 12,
+    step: 3,
+    shine: 'inset 0 3px 0 rgba(255,255,255,.85)',
+    bar: { w: 4, h: 14, r: 2, gap: 3 },
+  },
+  level: { gap: 4, pctFont: 12, barH: 14, barPad: 2 },
+  wallet: {
+    gem: 18,
+    gap: 5,
+    padV: 3,
+    padL: 4,
+    padR: 10,
+    font: 13,
+    fill: ['rgba(0,0,0,.28)', 'rgba(0,0,0,.42)'],
+    shine: 'inset 0 2px 0 rgba(255,255,255,.14)',
+  },
+  plaqueShine: 'inset 0 3px 0 rgba(255,255,255,.8)',
+  compact: { padX: 8, padBottom: 9 },
+} as const;
+
+/** Popup markup (section 05 "Popup"). */
+export const popupArt = {
+  core: { r: 14, pad: 14, shine: 'inset 0 3px 0 rgba(255,255,255,.8)' },
+  tab: { font: 17, lineHeight: 22, padX: 22, step: 4, r: 12 },
+  close: { top: 6 },
+} as const;
+
+/** Booster bar markup (section 05 "Barra de ajudas"). */
+export const boosterArt = {
+  rail: { pad: 12, gap: 10, step: 6, stepColor: primitives.gold.s, r: 22 },
+  slot: { r: 14, step: 3 },
+  block: { r: 10, icon: 0.6 },
+} as const;
+
+/** Small markup values of cards, toggle, nav, toast and tag (section 03 hub mock, section 05). */
+export const pieceArt = {
+  heroArt: 88,
+  heroPad: 14,
+  heroStep: 6,
+  cardSeal: { top: -9, left: -5 },
+  cardIcon: 0.5,
+  veil: { padX: 8, padY: 2, font: 9 },
+  toggle: {
+    knobInset: 2,
+    trackInset: 'inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.15)',
+    rowPadL: 16,
+    rowPadR: 8,
+    rowFont: 15,
+  },
+  navShadow: '0 6px 12px rgba(0,0,0,.4)',
+  toast: { padX: 16, padY: 6, lift: -22, edge: 0.12 },
+  float: { font: 17, lineHeight: 22, padX: 16, padY: 1 },
+  tag: { padX: 8, lineHeight: 13 },
+  badge: { step: 2 },
+  wallet: { plus: 18, plusFont: 12 },
+  listIcon: { size: 30, glyph: 18 },
+  tileDot: 0.1,
+  tileFont: 0.5,
+} as const;
+
+/** Factors used by looping/idle animations (section 17). */
+export const motionArt = {
+  glowPulseMin: 0.45,
+  loadingDotMin: 0.35,
+  floatFadeIn: 0.15,
 } as const;

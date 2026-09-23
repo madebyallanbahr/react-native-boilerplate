@@ -13,7 +13,7 @@ import { Glossy } from '../primitives/glossy';
 import { Glow } from '../primitives/glow';
 import { Icon, type IconName } from '../primitives/icon';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, motion, semantic, state, type Trio } from '../tokens';
+import { component, motion, motionArt, semantic, state, type Trio } from '../tokens';
 import { Tappable } from './tappable';
 
 /**
@@ -73,7 +73,9 @@ export function Button({
           variant="label"
           outline={onCream ? undefined : tone.s}
           style={{ fontSize: m.font }}
-          numberOfLines={1}>
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}>
           {label}
         </OutlinedText>
       </View>
@@ -128,7 +130,7 @@ function Dot({ index, color }: { index: number; color: string }) {
   useEffect(() => {
     if (reduced) return;
     const d = motion.duration.pop;
-    o.value = withRepeat(withTiming(0.35, { duration: d + index * (d / 3) }), -1, true);
+    o.value = withRepeat(withTiming(motionArt.loadingDotMin, { duration: d + index * (d / 3) }), -1, true);
     return () => cancelAnimation(o);
   }, [index, o, reduced]);
   const s = useAnimatedStyle(() => ({ opacity: o.value }));

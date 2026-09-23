@@ -1,11 +1,13 @@
 import { StyleSheet } from 'react-native';
 
+import { copy } from '@/copy/pt-BR';
+
 import { formatCompact } from '../format';
 import { GemIcon } from '../primitives/gem';
 import { Glass } from '../primitives/glass';
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, primitives, radius } from '../tokens';
+import { component, pieceArt, radius, roles, space } from '../tokens';
 import { Tappable } from './tappable';
 
 /**
@@ -14,15 +16,16 @@ import { Tappable } from './tappable';
  */
 export function Wallet({ amount, onAdd }: { amount: number; onAdd?: () => void }) {
   const w = component.wallet;
+  const plus = roles.plus;
   const pill = (
     <Glass radius={w.r} style={styles.pill}>
-      <GemIcon size={w.gem + 2} />
-      <OutlinedText variant="counter" color={primitives.white} style={styles.amount}>
+      <GemIcon size={w.gem} />
+      <OutlinedText variant="counter" color={roles.white} style={styles.amount}>
         {formatCompact(amount)}
       </OutlinedText>
       {onAdd && (
-        <Glossy tone={primitives.green} depth="chip" step={0} radius={radius.chip} contentStyle={styles.plus}>
-          <OutlinedText variant="caption" outline={primitives.green.s} style={styles.plusText}>
+        <Glossy tone={plus} depth="chip" step={0} radius={radius.chip} contentStyle={styles.plus}>
+          <OutlinedText variant="caption" outline={plus.s} style={styles.plusText}>
             +
           </OutlinedText>
         </Glossy>
@@ -32,7 +35,7 @@ export function Wallet({ amount, onAdd }: { amount: number; onAdd?: () => void }
 
   if (!onAdd) return pill;
   return (
-    <Tappable onPress={onAdd} height={w.h} accessibilityLabel={`${formatCompact(amount)} gemas, abrir loja`}>
+    <Tappable onPress={onAdd} height={w.h} accessibilityLabel={copy.ds.walletA11y(formatCompact(amount))}>
       {() => pill}
     </Tappable>
   );
@@ -40,14 +43,20 @@ export function Wallet({ amount, onAdd }: { amount: number; onAdd?: () => void }
 
 const styles = StyleSheet.create({
   pill: {
-    height: component.wallet.h + 4,
+    minHeight: component.wallet.h,
     flexDirection: 'row',
     alignItems: 'center',
     gap: component.wallet.gap,
-    paddingLeft: 2,
-    paddingRight: component.wallet.px - 6,
+    paddingVertical: space.hair,
+    paddingLeft: space.hair,
+    paddingRight: component.wallet.px,
   },
-  amount: { fontSize: component.wallet.font + 1, lineHeight: component.wallet.h },
-  plus: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
-  plusText: { fontSize: 12, lineHeight: 14 },
+  amount: { fontSize: component.wallet.font, lineHeight: component.wallet.h - space.xxs },
+  plus: {
+    width: pieceArt.wallet.plus,
+    height: pieceArt.wallet.plus,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plusText: { fontSize: pieceArt.wallet.plusFont, lineHeight: pieceArt.wallet.plus - space.xxs },
 });

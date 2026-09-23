@@ -17,12 +17,18 @@ tokens/theme.ts   mechanical port of docs/design/theme.reference.js, same keys a
                   feedback, counter, tile, numTile, text) → component (button.lg.h, booster.slot, popup.r …),
                   plus stroke, radius, depth, bevel, space, hit, font, motion, icon, layout, state, texture,
                   glow, iso, opacity, border, audio, economy
-tokens/extra.ts   values the design draws in markup but theme.js lacks (gem art, progress fill, drop shadows),
-                  each with the design file/section it came from
+tokens/extra.ts   values the design draws in markup but theme.js lacks, each with its design section:
+                  roles (UI roles with no semantic key: popupTab, tag, material, toggle, nav, rail, ink…),
+                  hudArt, popupArt, boosterArt, pieceArt (markup measures), gemArt, progressArt,
+                  surfaceArt, dropShadow, motionArt
 tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 ```
 
-- A component reads the **highest** layer that fits: `component` → `semantic` → (only inside tokens) `primitives`.
+- A component reads the **highest** layer that fits: `component` → `semantic` / `roles` → never `primitives`.
+  Only `tokens/` and the material primitives (`Glass`, `IsoBox`) read `primitives`.
+- Percent tokens (`component.iconBtn.icon = '56%'`) are read with `pct()`. Easings come from `ease('fill')` in
+  `src/design-system/motion.ts`, which converts `motion.easing.*` to Reanimated.
+- Player-facing strings (labels, a11y labels, seals) come from `@/copy/pt-BR` (`copy.ds.*`), never inline.
 - Never write a hex or a raw number in a component or screen. If the value is missing, add it to `extra.ts` with the design section in a comment. Change `theme.ts` only through the `design-import` skill.
 
 ## Primitives (`src/design-system/primitives/`)
@@ -36,7 +42,7 @@ Web gotchas (verified in `/guia`):
 - SVG gradient/pattern ids are document-global on web: build them with `useId()`.
 - In style arrays, `padding` after `paddingTop` overrides it. Put the shorthand first.
 
-Components (`src/design-system/components/`): `Tappable` (48px hit area + tap sound via `setTapFeedback`), `Button`, `IconButton`, `Chip`, `Badge`, `Tag`, `Toggle`/`ToggleRow`, `ProgressBar`, `Field`, `ListRow`, `Wallet`, `Panel`, `Popup`, `GameCard`, `FeaturedCard`, `MatchHud`, `BoosterBar`/`BoosterSlot`, `Socket`/`Tile`, `BottomNav`, `Toast`, `FloatingNumber`. The dev showcase is `src/design-system/showcase/components-showcase.tsx`, mounted in `/guia`.
+Components (`src/design-system/components/`): `Tappable` (48px hit area + tap sound via `setTapFeedback`), `Button`, `IconButton`, `Chip`, `Badge`, `Tag`, `Toggle`/`ToggleRow`, `ProgressBar`, `Field`, `ListRow`, `Wallet`, `Panel`, `Popup` (one `primary` + optional `secondary`, stacked), `GameCard`, `FeaturedCard`, `MatchHud`, `BoosterBar`/`BoosterSlot`, `Socket`/`Tile`, `BottomNav`, `Toast`, `FloatingNumber`. The dev showcase is `src/design-system/showcase/components-showcase.tsx`, mounted in `/guia`.
 
 Tests import `describe/it/expect` from `@jest/globals` (TypeScript 6 does not load global test types).
 - A new colour is always a **trio** `{ l, b, s }`. L is the gradient top, B sits at 55 %, S closes the gradient and is the border, step and text outline.

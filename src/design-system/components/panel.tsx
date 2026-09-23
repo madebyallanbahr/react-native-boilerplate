@@ -3,11 +3,11 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import { Glossy } from '../primitives/glossy';
 import { Texture } from '../primitives/texture';
-import { component, primitives } from '../tokens';
+import { component, roles } from '../tokens';
 
 export type PanelMaterial = 'cream' | 'wood' | 'stone';
 
-const TONE = { cream: primitives.cream, wood: primitives.wood, stone: primitives.gray } as const;
+const TONE = roles.material;
 const TEXTURE = { cream: 'paper', wood: 'wood', stone: 'stone' } as const;
 
 /**

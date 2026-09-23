@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -12,7 +11,8 @@ import Animated, {
 
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
-import { motion, radius, semantic, space, type Trio } from '../tokens';
+import { ease } from '../motion';
+import { font, motion, motionArt, pieceArt, radius, semantic, type Trio } from '../tokens';
 
 export type ToastKind = keyof typeof semantic.feedback;
 
@@ -35,9 +35,9 @@ export function Toast({
 
   useEffect(() => {
     const total = motion.duration.toast;
-    const edge = total * 0.12;
+    const edge = total * pieceArt.toast.edge;
     p.value = withSequence(
-      withTiming(1, { duration: reduced ? motion.duration.reduced : edge, easing: Easing.out(Easing.ease) }),
+      withTiming(1, { duration: reduced ? motion.duration.reduced : edge, easing: ease('out') }),
       withDelay(
         total - edge * 2.5,
         withTiming(0, { duration: reduced ? motion.duration.reduced : edge * 1.5 }),
@@ -49,7 +49,7 @@ export function Toast({
 
   const s = useAnimatedStyle(() => ({
     opacity: p.value,
-    transform: reduced ? [] : [{ translateY: (1 - p.value) * -22 }],
+    transform: reduced ? [] : [{ translateY: (1 - p.value) * pieceArt.toast.lift }],
   }));
 
   return (
@@ -75,12 +75,13 @@ export function FloatingNumber({ value, kind = 'success' }: { value: string; kin
   useEffect(() => {
     p.value = withTiming(1, {
       duration: reduced ? motion.duration.reduced : motion.float.duration,
-      easing: Easing.out(Easing.ease),
+      easing: ease('out'),
     });
   }, [p, reduced]);
 
+  const f = motionArt.floatFadeIn;
   const s = useAnimatedStyle(() => ({
-    opacity: p.value < 0.15 ? p.value / 0.15 : 1 - (p.value - 0.15) / 0.85,
+    opacity: p.value < f ? p.value / f : 1 - (p.value - f) / (1 - f),
     transform: reduced ? [] : [{ translateY: p.value * motion.float.distance }],
   }));
 
@@ -97,9 +98,9 @@ export function FloatingNumber({ value, kind = 'success' }: { value: string; kin
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center' },
-  body: { paddingHorizontal: space.md, paddingVertical: space.xs - 2 },
-  text: { fontSize: 13, textTransform: 'none' },
+  body: { paddingHorizontal: pieceArt.toast.padX, paddingVertical: pieceArt.toast.padY },
+  text: { fontSize: font.size.small, textTransform: 'none' },
   float: { position: 'absolute', alignSelf: 'center' },
-  floatBody: { paddingHorizontal: space.md, paddingVertical: 1 },
-  floatText: { fontSize: 17, lineHeight: 22 },
+  floatBody: { paddingHorizontal: pieceArt.float.padX, paddingVertical: pieceArt.float.padY },
+  floatText: { fontSize: pieceArt.float.font, lineHeight: pieceArt.float.lineHeight },
 });

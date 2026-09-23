@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Glass } from '../primitives/glass';
 import { Glossy } from '../primitives/glossy';
 import { Icon, type IconName } from '../primitives/icon';
-import { component, primitives, radius, space, surfaceArt } from '../tokens';
+import { component, hit, pct, pieceArt, radius, roles, space, surfaceArt } from '../tokens';
 import { Tappable } from './tappable';
 
 export type NavItem = { key: string; icon: IconName; label: string };
@@ -27,8 +27,8 @@ export function BottomNav({ items, active, centerKey, onSelect }: BottomNavProps
       {items.map((it) => {
         const center = it.key === centerKey;
         const on = it.key === active;
-        const size = center ? n.center - 4 : n.item - 8;
-        const iconSize = Math.round(size * 0.52);
+        const size = center ? hit.button : hit.tab;
+        const iconSize = Math.round(size * pct(n.icon));
         return (
           <Tappable
             key={it.key}
@@ -39,16 +39,16 @@ export function BottomNav({ items, active, centerKey, onSelect }: BottomNavProps
             {(pressed) =>
               center || on ? (
                 <Glossy
-                  tone={center ? primitives.green : primitives.gold}
+                  tone={center ? roles.nav.center : roles.nav.active}
                   depth="chip"
-                  step={center ? 4 : 3}
+                  step={center ? component.iconBtn.step : component.chip.step}
                   radius={radius.chip}
                   pressed={pressed}
                   contentStyle={[styles.item, { width: size, height: size }]}>
                   <Icon
                     name={it.icon}
                     size={iconSize}
-                    outline={center ? primitives.green.s : primitives.gold.s}
+                    outline={center ? roles.nav.center.s : roles.nav.active.s}
                   />
                 </Glossy>
               ) : (
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: space.inset.card,
     paddingBottom: space.inset.card + 2,
-    boxShadow: `inset 0 2px 0 ${primitives.glass.shine}, 0 6px 12px rgba(0,0,0,.4)`,
+    boxShadow: `inset 0 2px 0 ${roles.glass.shine}, ${pieceArt.navShadow}`,
   },
   item: { alignItems: 'center', justifyContent: 'center' },
 });

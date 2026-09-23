@@ -3,7 +3,7 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Glossy } from '../primitives/glossy';
 import { Icon } from '../primitives/icon';
 import { OutlinedText } from '../primitives/outlined-text';
-import { component, semantic } from '../tokens';
+import { component, pieceArt, semantic, stroke } from '../tokens';
 
 export type BadgeKind = 'stock' | 'empty' | 'locked';
 
@@ -24,7 +24,12 @@ export function Badge({
   const tone = semantic.counter[k];
   return (
     <View style={style} pointerEvents="none">
-      <Glossy tone={tone} depth="chip" step={2} radius={component.badge.r} contentStyle={styles.face}>
+      <Glossy
+        tone={tone}
+        depth="chip"
+        step={pieceArt.badge.step}
+        radius={component.badge.r}
+        contentStyle={styles.face}>
         {k === 'locked' ? (
           <Icon name="lock" size={component.badge.font + 1} outline={tone.s} />
         ) : (
@@ -43,11 +48,11 @@ export function Badge({
 
 const styles = StyleSheet.create({
   face: {
-    minWidth: component.badge.minW - 4,
-    height: component.badge.h - 4,
+    minWidth: component.badge.minW - stroke.border * 2,
+    height: component.badge.h - stroke.border * 2,
     paddingHorizontal: component.badge.px,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  text: { fontSize: component.badge.font, lineHeight: component.badge.font + 2 },
+  text: { fontSize: component.badge.font, lineHeight: component.badge.h - stroke.border * 3 },
 });

@@ -1,15 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 
+import { copy } from '@/copy/pt-BR';
+
 import { Glossy } from '../primitives/glossy';
 import { Icon, type IconName } from '../primitives/icon';
 import { OutlinedText } from '../primitives/outlined-text';
 import {
   component,
-  font,
-  primitives,
+  pieceArt,
   radius,
+  roles,
   semantic,
-  space,
+  stroke,
   surfaceArt,
   type CategoryId,
   type Trio,
@@ -44,9 +46,9 @@ export function GameCard({
   width = component.card.w,
 }: GameCardProps) {
   const c = component.card;
-  const tone: Trio = state === 'soon' ? primitives.wood : semantic.category[category];
+  const tone: Trio = state === 'soon' ? roles.soon : semantic.category[category];
   const veil = state === 'locked' || state === 'soon';
-  const seal = state === 'new' ? 'NOVO' : state === 'favorite' ? '★' : null;
+  const seal = state === 'new' ? copy.ds.sealNew : state === 'favorite' ? copy.ds.sealFavorite : null;
 
   return (
     <View>
@@ -56,7 +58,7 @@ export function GameCard({
             <View style={[styles.art, state === 'soon' && styles.dashed]}>
               <Icon
                 name={state === 'soon' ? 'circle-help' : icon}
-                size={Math.round((width - c.pad * 2) * 0.5)}
+                size={Math.round((width - c.pad * 2) * pieceArt.cardIcon)}
                 outline={tone.s}
               />
             </View>
@@ -95,7 +97,7 @@ const styles = StyleSheet.create({
   art: {
     aspectRatio: 1,
     borderRadius: component.card.artRadius,
-    borderWidth: 2,
+    borderWidth: stroke.border,
     borderColor: surfaceArt.artWell.edge,
     backgroundColor: surfaceArt.artWell.fill,
     alignItems: 'center',
@@ -110,7 +112,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  veilChip: { paddingHorizontal: space.xs, paddingVertical: space.hair },
-  veilText: { fontSize: font.size.micro - 1, letterSpacing: 0 },
-  seal: { position: 'absolute', top: -9, left: -5 },
+  veilChip: { paddingHorizontal: pieceArt.veil.padX, paddingVertical: pieceArt.veil.padY },
+  veilText: { fontSize: pieceArt.veil.font, letterSpacing: 0 },
+  seal: { position: 'absolute', ...pieceArt.cardSeal },
 });

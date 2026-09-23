@@ -17,3 +17,8 @@ export const categories = Object.keys(semantic.category) as CategoryId[];
 export function trio(name: TrioName): Trio {
   return primitives[name];
 }
+
+/** Reads a percentage token ("56%") as a fraction (0.56). */
+export function pct(token: string): number {
+  return parseFloat(token) / 100;
+}

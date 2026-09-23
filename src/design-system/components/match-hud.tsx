@@ -2,11 +2,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { copy } from '@/copy/pt-BR';
+
 import { GemIcon } from '../primitives/gem';
-import { Glass } from '../primitives/glass';
 import { OutlinedText } from '../primitives/outlined-text';
-import { layout, primitives, radius, semantic, stroke, surfaceArt, type CategoryId } from '../tokens';
-import { ProgressBar } from './progress-bar';
+import { hudArt, layout, radius, roles, semantic, stroke, surfaceArt, type CategoryId } from '../tokens';
+import { HudLevelBar } from './progress-bar';
 import { Tappable } from './tappable';
 
 /** player = the player's own number (always the first slot) · soft = secondary · cat = category S tone. */
@@ -16,7 +17,10 @@ export type HudSlot = { label: string; val: string; ink?: HudInk };
 export type MatchHudProps = {
   /** The only colour choice a game makes (layout.hud.tone). */
   tone: CategoryId;
-  /** Exactly three plaques. Never a fourth, never a loose icon, never an extra bar. */
+  /**
+   * Exactly three plaques. Never a fourth, never a loose icon, never an extra bar.
+   * The first is always the player's (points or gems) and defaults to the `player` ink.
+   */
   slots: readonly [HudSlot, HudSlot, HudSlot];
   /** Pause, level bar and wallet above the plaques. */
   topBar?: boolean;
@@ -51,12 +55,13 @@ export function MatchHud({
   const pad = safeTop
     ? { paddingTop: Math.max(h.pad, insets.top), paddingHorizontal: h.pad, paddingBottom: h.pad }
     : compact
-      ? { paddingTop: h.pad, paddingHorizontal: h.pad - 2, paddingBottom: h.pad - 1 }
+      ? { paddingTop: h.pad, paddingHorizontal: hudArt.compact.padX, paddingBottom: hudArt.compact.padBottom }
       : { padding: h.pad };
   const labelFont = compact ? h.label.font - 1 : h.label.font;
   const valFont = compact ? h.plaque.font - 2 : h.plaque.font;
-  const ink = (i?: HudInk) =>
-    i === 'player' ? primitives.ink.strong : i === 'soft' ? primitives.ink.soft : t.s;
+  const ink = (i: HudInk) => (i === 'player' ? roles.ink.strong : i === 'soft' ? roles.ink.soft : t.s);
+  const cream = roles.material.cream;
+  const pause = hudArt.pause;
 
   return (
     <View
@@ -66,25 +71,34 @@ export function MatchHud({
           borderColor: t.s,
           borderBottomLeftRadius: h.radius[3],
           borderBottomRightRadius: h.radius[2],
-          boxShadow: `0 6px 0 ${t.s}, 0 10px 14px rgba(0,0,0,.3)`,
+          boxShadow: `0 ${hudArt.railStep}px 0 ${t.s}, ${hudArt.railShadow}`,
         },
       ]}>
-      <LinearGradient colors={[t.l, t.b, t.s]} locations={[0, 0.6, 1]} style={StyleSheet.absoluteFill} />
+      <LinearGradient
+        colors={[t.l, t.b, t.s]}
+        locations={hudArt.railGradientStops}
+        style={StyleSheet.absoluteFill}
+      />
       <View style={styles.shade} />
       <View style={[styles.inner, pad]}>
         {topBar && (
           <View style={styles.top}>
-            <Tappable onPress={onPause} width={34} height={34} accessibilityLabel="Pausa">
-              {() => (
+            <Tappable
+              onPress={onPause}
+              width={pause.size}
+              height={pause.size}
+              accessibilityLabel={copy.ds.pause}>
+              {(pressed) => (
                 <View
                   style={[
                     styles.pause,
-                    { borderColor: t.s, boxShadow: `inset 0 3px 0 rgba(255,255,255,.85), 0 3px 0 ${t.s}` },
+                    {
+                      borderColor: t.s,
+                      boxShadow: pressed ? pause.shine : `${pause.shine}, 0 ${pause.step}px 0 ${t.s}`,
+                    },
+                    pressed && { transform: [{ translateY: pause.step }] },
                   ]}>
-                  <LinearGradient
-                    colors={[primitives.cream.l, primitives.cream.b]}
-                    style={StyleSheet.absoluteFill}
-                  />
+                  <LinearGradient colors={[cream.l, cream.b]} style={StyleSheet.absoluteFill} />
                   <View style={[styles.bar, { backgroundColor: t.s }]} />
                   <View style={[styles.bar, { backgroundColor: t.s }]} />
                 </View>
@@ -93,20 +107,21 @@ export function MatchHud({
             <View style={styles.levelCol}>
               <View style={styles.levelRow}>
                 <OutlinedText variant="micro" outline={t.s}>
-                  NÍVEL {level}
+                  {copy.ds.level(level)}
                 </OutlinedText>
                 <OutlinedText variant="caption" outline={t.s} style={styles.pct}>
                   {Math.round(levelPct * 100)}%
                 </OutlinedText>
               </View>
-              <ProgressBar value={levelPct} variant="thin" />
+              <HudLevelBar value={levelPct} />
             </View>
-            <Glass radius={radius.chip} style={[styles.wallet, { borderColor: t.s }]}>
-              <GemIcon size={18} />
+            <View style={[styles.wallet, { borderColor: t.s }]}>
+              <LinearGradient colors={hudArt.wallet.fill} style={StyleSheet.absoluteFill} />
+              <GemIcon size={hudArt.wallet.gem} />
               <OutlinedText variant="counter" color={surfaceArt.walletInk} style={styles.gems}>
                 {gems}
               </OutlinedText>
-            </Glass>
+            </View>
           </View>
         )}
 
@@ -117,13 +132,10 @@ export function MatchHud({
                 {c.label}
               </OutlinedText>
               <View style={[styles.plaque, { borderColor: t.s, borderRadius: h.plaque.r }]}>
-                <LinearGradient
-                  colors={[primitives.cream.l, primitives.cream.b]}
-                  style={StyleSheet.absoluteFill}
-                />
+                <LinearGradient colors={[cream.l, cream.b]} style={StyleSheet.absoluteFill} />
                 <OutlinedText
                   variant="counter"
-                  color={ink(c.ink)}
+                  color={ink(c.ink ?? (i === 0 ? 'player' : 'cat'))}
                   style={{ fontSize: valFont, lineHeight: valFont * 1.15, textAlign: 'center' }}
                   numberOfLines={1}>
                   {c.val}
@@ -149,35 +161,39 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: 4,
-    backgroundColor: surfaceArt.railShade,
+    height: hudArt.railShade.height,
+    backgroundColor: hudArt.railShade.color,
   },
-  inner: { gap: 9 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  inner: { gap: hudArt.gap },
+  top: { flexDirection: 'row', alignItems: 'center', gap: hudArt.topGap },
   pause: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.slot,
+    width: hudArt.pause.size,
+    height: hudArt.pause.size,
+    borderRadius: hudArt.pause.r,
     borderWidth: stroke.border,
     overflow: 'hidden',
     flexDirection: 'row',
-    gap: 3,
+    gap: hudArt.pause.bar.gap,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bar: { width: 4, height: 14, borderRadius: 2 },
-  levelCol: { flex: 1, minWidth: 0, gap: 4 },
+  bar: { width: hudArt.pause.bar.w, height: hudArt.pause.bar.h, borderRadius: hudArt.pause.bar.r },
+  levelCol: { flex: 1, minWidth: 0, gap: hudArt.level.gap },
   levelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  pct: { fontSize: 12 },
+  pct: { fontSize: hudArt.level.pctFont },
   wallet: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingVertical: 3,
-    paddingLeft: 4,
-    paddingRight: 10,
+    gap: hudArt.wallet.gap,
+    paddingVertical: hudArt.wallet.padV,
+    paddingLeft: hudArt.wallet.padL,
+    paddingRight: hudArt.wallet.padR,
+    borderRadius: radius.chip,
+    borderWidth: stroke.border,
+    overflow: 'hidden',
+    boxShadow: hudArt.wallet.shine,
   },
-  gems: { fontSize: 13, lineHeight: 16 },
+  gems: { fontSize: hudArt.wallet.font, lineHeight: hudArt.wallet.font * 1.2 },
   slots: { flexDirection: 'row', alignItems: 'stretch' },
   slot: { flex: 1, minWidth: 0, alignItems: 'center' },
   plaque: {
@@ -186,6 +202,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingVertical: layout.hud.plaque.pad[0],
     paddingHorizontal: layout.hud.plaque.pad[1],
-    boxShadow: 'inset 0 3px 0 rgba(255,255,255,.8)',
+    boxShadow: hudArt.plaqueShine,
   },
 });

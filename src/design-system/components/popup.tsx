@@ -1,29 +1,29 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+
+import { copy } from '@/copy/pt-BR';
 
 import { Glossy } from '../primitives/glossy';
 import { OutlinedText } from '../primitives/outlined-text';
 import { Texture } from '../primitives/texture';
-import { component, layout, primitives, radius, space, stroke } from '../tokens';
+import { component, layout, popupArt, roles, space, stroke } from '../tokens';
+import { Button, type ButtonIntent } from './button';
 import { IconButton } from './icon-button';
 
 /** Title tab colour by message: warning red, offer purple, success green, info cyan, reward gold. */
-export type PopupIntent = 'warning' | 'offer' | 'success' | 'info' | 'reward';
+export type PopupIntent = keyof typeof roles.popupTab;
 
-const TAB = {
-  warning: primitives.red,
-  offer: primitives.purple,
-  success: primitives.green,
-  info: primitives.cyan,
-  reward: primitives.gold,
-} as const;
+export type PopupAction = { label: string; intent?: ButtonIntent; onPress: () => void; loading?: boolean };
 
 export type PopupProps = {
   title: string;
   intent?: PopupIntent;
   onClose?: () => void;
-  /** The single primary action (and, at most, one secondary next to it). */
-  actions?: ReactNode;
+  /** The one main action of the popup (section 05: "Um botão principal por popup"). */
+  primary?: PopupAction;
+  /** Optional quieter action next to it ("AGORA NÃO", "VOLTAR"): always the secondary (wood) intent. */
+  secondary?: Omit<PopupAction, 'intent'>;
   children: ReactNode;
 };
 
@@ -31,30 +31,37 @@ export type PopupProps = {
  * Popup (section 05): wood frame, cream core, a title tab coloured by the message, a red X outside the corner,
  * and one primary button. The backdrop/scrim and the panel motion belong to the route that shows it.
  */
-export function Popup({ title, intent = 'info', onClose, actions, children }: PopupProps) {
+export function Popup({ title, intent = 'info', onClose, primary, secondary, children }: PopupProps) {
   const p = layout.popup;
-  const tab = TAB[intent];
+  const tab = roles.popupTab[intent];
+  const frame = roles.material.wood;
+  const cream = roles.material.cream;
   return (
     <View style={[styles.wrap, { width: p.width, paddingTop: p.tabOverlap }]}>
       <Glossy
-        tone={primitives.wood}
+        tone={frame}
         depth="panel"
         radius={component.popup.r}
         contentStyle={[styles.frame, { padding: component.popup.pad, paddingTop: component.popup.padTop }]}>
         <Texture kind="wood" />
-        <View style={styles.core}>
-          <Texture kind="paper" />
+        <View style={[styles.core, { borderColor: cream.s }]}>
+          <LinearGradient colors={[cream.l, cream.b]} style={StyleSheet.absoluteFill} />
           {children}
         </View>
-        {actions && <View style={styles.actions}>{actions}</View>}
+        {(primary || secondary) && (
+          <View style={styles.actions}>
+            {primary && <Button {...primary} size="md" fullWidth />}
+            {secondary && <Button {...secondary} intent="secondary" size="md" fullWidth />}
+          </View>
+        )}
       </Glossy>
 
       <View style={styles.tabWrap} pointerEvents="none">
         <Glossy
           tone={tab}
           depth="chip"
-          step={4}
-          radius={radius.slot}
+          step={popupArt.tab.step}
+          radius={popupArt.tab.r}
           contentStyle={[styles.tab, { height: p.tabHeight }]}>
           <OutlinedText variant="title" outline={tab.s} style={styles.tabText} numberOfLines={1}>
             {title}
@@ -63,14 +70,14 @@ export function Popup({ title, intent = 'info', onClose, actions, children }: Po
       </View>
 
       {onClose && (
-        <View style={[styles.close, { top: p.tabOverlap - 16, right: p.closeOffset }]}>
+        <View style={[styles.close, { top: popupArt.close.top, right: p.closeOffset }]}>
           <IconButton
             icon="x"
             intent="danger"
             size="sm"
             round
             onPress={onClose}
-            accessibilityLabel="Fechar"
+            accessibilityLabel={copy.ds.close}
           />
         </View>
       )}
@@ -82,19 +89,17 @@ const styles = StyleSheet.create({
   wrap: { position: 'relative', alignSelf: 'center' },
   frame: { gap: layout.popup.bodyGap },
   core: {
-    borderRadius: radius.button,
+    borderRadius: popupArt.core.r,
     borderWidth: stroke.border,
-    borderColor: primitives.cream.s,
-    backgroundColor: primitives.cream.l,
-    boxShadow: 'inset 0 3px 0 rgba(255,255,255,.8)',
-    padding: space.md - 2,
+    boxShadow: popupArt.core.shine,
+    padding: popupArt.core.pad,
     alignItems: 'center',
     gap: space.xs,
     overflow: 'hidden',
   },
-  actions: { flexDirection: 'row', gap: layout.popup.actionGap, marginTop: space.xxs },
+  actions: { gap: layout.popup.actionGap, marginTop: space.xxs },
   tabWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
-  tab: { paddingHorizontal: space.lg - 2, justifyContent: 'center' },
-  tabText: { fontSize: 17, lineHeight: 22 },
+  tab: { paddingHorizontal: popupArt.tab.padX, justifyContent: 'center' },
+  tabText: { fontSize: popupArt.tab.font, lineHeight: popupArt.tab.lineHeight },
   close: { position: 'absolute' },
 });
