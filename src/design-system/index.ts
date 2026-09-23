@@ -1,6 +1,7 @@
 export * from './tokens';
 export { fontAssets } from './fonts';
 export { formatCompact, formatFull } from './format';
+export { cssEasing, ease } from './motion';
 
 export { Glossy, type GlossyProps } from './primitives/glossy';
 export {
@@ -13,7 +14,6 @@ export { Icon, type IconName, type IconProps } from './primitives/icon';
 export { GemIcon, type GemSize } from './primitives/gem';
 export { Texture, type TextureKind } from './primitives/texture';
 export { Glow, type GlowKind, type GlowProps } from './primitives/glow';
-export { IsoBox, type IsoPiece } from './primitives/iso-box';
 
 export { setTapFeedback } from './feedback';
 export { Glass } from './primitives/glass';
@@ -38,6 +38,7 @@ export { Wallet } from './components/wallet';
 export { Panel, type PanelMaterial } from './components/panel';
 export { Popup, type PopupIntent, type PopupProps } from './components/popup';
 export { GameCard, type GameCardProps, type GameCardState } from './components/game-card';
+export { CategoryTile, type CategoryTileProps } from './components/category-tile';
 export { FeaturedCard, type FeaturedCardProps } from './components/featured-card';
 export { MatchHud, type HudInk, type HudSlot, type MatchHudProps } from './components/match-hud';
 export { BoosterBar, BoosterSlot, type BoosterSlotData } from './components/booster-bar';

@@ -37,6 +37,7 @@ UI copy is pt-BR and lives in `src/copy/pt-BR.ts`. Route segments are pt-BR too 
 - Minimum touch target is 48×48. The main button is 52–60px tall.
 - Every tap responds: it sinks 5px, plays a sound and shows the number gained.
 - One glow per screen, only on something ready to be tapped.
+- **Flat 2D only — no isometric.** The design's isometric parts (section 02 "Isométrico", the hub showcase, the shop shelf, section 10 iso props and the `iso` tokens) are intentionally not implemented. Use flat glossy blocks and front-facing art instead.
 - Economy lives in `src/economy/rules.ts` (pure functions) and `src/state/`. Screens never compute gems.
 - Ads, purchases and the network are services behind interfaces in `src/services/`. They are mocked until the production phase.
 

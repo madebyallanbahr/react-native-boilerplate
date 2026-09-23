@@ -4,7 +4,9 @@ import { useSettings } from '@/state/settings';
 import { initAudio, playSfx, setBuses, unlockAudio } from './audio';
 import { feedbackQueue } from './feedback-queue';
 import { setHapticsEnabled } from './haptics';
-import { onNetChange } from './net';
+import { Platform } from 'react-native';
+
+import { onNetChange, setNetOverride } from './net';
 
 let booted = false;
 
@@ -17,6 +19,11 @@ let booted = false;
 export function bootServices() {
   if (booted) return;
   booted = true;
+
+  // Dev only, web: `?offline=1` opens straight into the connection gate (QA of section 04).
+  if (__DEV__ && Platform.OS === 'web' && /[?&]offline=1/.test(globalThis.location?.search ?? '')) {
+    setNetOverride('offline');
+  }
 
   initAudio().catch(() => {});
   setTapFeedback(() => {

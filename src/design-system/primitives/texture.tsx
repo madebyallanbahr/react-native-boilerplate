@@ -6,13 +6,12 @@ import { texture } from '../tokens';
 
 type Stripe = { angle: number; line: number; gap: number; color: string };
 
-export type TextureKind = 'paper' | 'wood' | 'stone' | 'isoGrid';
+export type TextureKind = 'paper' | 'wood' | 'stone';
 
 const LAYERS: Record<TextureKind, Stripe[]> = {
   paper: [texture.paper],
   wood: [texture.wood, texture.wood.second],
   stone: [texture.stone, texture.stone.second],
-  isoGrid: [{ ...texture.isoGrid }],
 };
 
 /**

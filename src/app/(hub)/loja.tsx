@@ -1,0 +1,227 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { copy } from '@/copy/pt-BR';
+import {
+  Button,
+  component,
+  formatFull,
+  GemIcon,
+  Glossy,
+  Icon,
+  OutlinedText,
+  Panel,
+  hubArt,
+  roles,
+  space,
+  Tag,
+  type GemSize,
+  type Trio,
+} from '@/design-system';
+import { adForGems, adsLeftToday, buy, type BuyOutcome } from '@/economy/actions';
+import { AD_SPOTS, PRODUCTS, type Sku } from '@/economy/config';
+import { useMonetization } from '@/state/monetization';
+import { HubScreen } from '@/ui/hub-screen';
+import { SectionHeader } from '@/ui/section-header';
+import { showToast } from '@/ui/toast';
+
+type PackSku = 'gemas_punhado' | 'gemas_saco' | 'gemas_bau' | 'gemas_cofre';
+
+/** Shop shelf (section 04 "Loja de gemas"): volume grows with value, one seal per shelf, bonus in %. */
+const PACKS: {
+  sku: PackSku;
+  tone: keyof typeof TONES;
+  gem: GemSize | number;
+  bonus?: string;
+  tag?: string;
+}[] = [
+  { sku: 'gemas_punhado', tone: 'cyan', gem: 'md' },
+  { sku: 'gemas_saco', tone: 'green', gem: 40, bonus: '+15%' },
+  { sku: 'gemas_bau', tone: 'gold', gem: 48, bonus: '+30%', tag: copy.shop.bestSeller },
+  { sku: 'gemas_cofre', tone: 'purple', gem: 'lg', bonus: '+60%', tag: copy.shop.bestValue },
+];
+const TONES = {
+  cyan: roles.popupTab.info,
+  green: roles.popupTab.success,
+  gold: roles.popupTab.reward,
+  purple: roles.popupTab.offer,
+} satisfies Record<string, Trio>;
+
+/**
+ * Shop (section 04): "Sem anúncios" always on top (the only promoted real-money offer), the one-time starter
+ * pack, four gem packs, and gems for ads (5 a day). No countdown offers.
+ */
+export default function Loja() {
+  const entitlements = useMonetization((s) => s.entitlements);
+  const [busy, setBusy] = useState<Sku | 'ad' | null>(null);
+  const [adsLeft, setAdsLeft] = useState<number>(AD_SPOTS.gemas.perDay);
+
+  useFocusEffect(
+    useCallback(() => {
+      adsLeftToday('gemas').then(setAdsLeft);
+    }, []),
+  );
+
+  const purchase = async (sku: Sku) => {
+    setBusy(sku);
+    const r: BuyOutcome = await buy(sku);
+    setBusy(null);
+    if (r === 'purchased') showToast(copy.shop.thanks);
+    if (r === 'cancelled') showToast(copy.shop.cancelled, 'info');
+    if (r === 'failed') showToast(copy.shop.failed, 'warning');
+  };
+
+  const watch = async () => {
+    setBusy('ad');
+    const r = await adForGems();
+    setBusy(null);
+    adsLeftToday('gemas').then(setAdsLeft);
+    if (r === 'rewarded') showToast(copy.shop.adGems(AD_SPOTS.gemas.gems));
+    if (r === 'failed') router.push({ pathname: '/anuncio-falhou', params: { acao: 'gemas' } });
+  };
+
+  const premium = roles.popupTab.offer;
+  const starter = PRODUCTS.pacote_inicial;
+
+  return (
+    <HubScreen>
+      <SectionHeader title={copy.shop.title} />
+
+      <Glossy tone={premium} depth="card" radius={component.card.r} contentStyle={styles.offer}>
+        <Glossy
+          tone={roles.material.cream}
+          depth="chip"
+          step={0}
+          radius={component.iconBtn.r}
+          contentStyle={styles.offerIcon}>
+          <Icon name="infinity" size={component.iconBtn.md * 0.6} color={premium.s} />
+        </Glossy>
+        <View style={styles.flex}>
+          <OutlinedText variant="title" outline={premium.s} style={styles.offerTitle}>
+            {copy.shop.removeAds}
+          </OutlinedText>
+          <OutlinedText variant="caption" outline={premium.s}>
+            {copy.shop.removeAdsSub}
+          </OutlinedText>
+        </View>
+        {entitlements.removeAds ? (
+          <Tag label={copy.shop.owned} kind="featured" />
+        ) : (
+          <Button
+            label={PRODUCTS.sem_anuncios.price}
+            intent="purchase"
+            size="sm"
+            loading={busy === 'sem_anuncios'}
+            onPress={() => purchase('sem_anuncios')}
+          />
+        )}
+      </Glossy>
+
+      {!entitlements.starterPack && (
+        <View>
+          <Panel material="cream" contentStyle={styles.starter}>
+            <GemIcon size="lg" />
+            <View style={styles.flex}>
+              <OutlinedText variant="title" style={styles.offerTitle}>
+                {copy.shop.starter}
+              </OutlinedText>
+              <OutlinedText variant="small" color={roles.ink.soft}>
+                {copy.shop.starterSub(formatFull(starter.gems), starter.hints)}
+              </OutlinedText>
+            </View>
+            <Button
+              label={starter.price}
+              intent="purchase"
+              size="md"
+              loading={busy === 'pacote_inicial'}
+              onPress={() => purchase('pacote_inicial')}
+            />
+          </Panel>
+          <Tag label="−50%" kind="discount" style={styles.starterTag} />
+        </View>
+      )}
+
+      <View>
+        <SectionHeader title={copy.shop.gems} />
+        <View style={styles.packs}>
+          {PACKS.map((p) => {
+            const tone = TONES[p.tone];
+            return (
+              <View key={p.sku} style={styles.pack}>
+                <Panel material="cream" contentStyle={styles.packBody}>
+                  <View style={styles.packGem}>
+                    <GemIcon size={p.gem} />
+                  </View>
+                  <OutlinedText variant="counter" color={tone.s}>
+                    {formatFull(PRODUCTS[p.sku].gems)}
+                  </OutlinedText>
+                  <OutlinedText variant="caption" color={roles.ink.soft}>
+                    {p.bonus ? copy.shop.bonus(p.bonus) : copy.packs[p.sku]}
+                  </OutlinedText>
+                  <Button
+                    label={PRODUCTS[p.sku].price}
+                    intent="purchase"
+                    size="sm"
+                    fullWidth
+                    loading={busy === p.sku}
+                    onPress={() => purchase(p.sku)}
+                  />
+                </Panel>
+                {p.tag && (
+                  <View style={styles.packTag} pointerEvents="none">
+                    <Tag
+                      label={p.tag}
+                      kind={p.tone === 'purple' ? 'new' : 'featured'}
+                      style={styles.center}
+                    />
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      </View>
+
+      <Panel material="stone" contentStyle={styles.watch}>
+        <View style={styles.flex}>
+          <OutlinedText variant="title" style={styles.offerTitle}>
+            {copy.shop.watchTitle}
+          </OutlinedText>
+          <OutlinedText variant="caption" color={roles.ink.soft}>
+            {adsLeft > 0 ? copy.shop.watchLeft(adsLeft, AD_SPOTS.gemas.perDay) : copy.shop.watchNone}
+          </OutlinedText>
+        </View>
+        <Button
+          label={copy.shop.watchReward(AD_SPOTS.gemas.gems)}
+          intent="ad"
+          size="md"
+          disabled={adsLeft <= 0}
+          loading={busy === 'ad'}
+          onPress={watch}
+        />
+      </Panel>
+    </HubScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, minWidth: 0 },
+  center: { alignSelf: 'center' },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.sm },
+  offerIcon: {
+    width: component.iconBtn.lg,
+    height: component.iconBtn.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offerTitle: { fontSize: hubArt.sectionTitle, lineHeight: hubArt.sectionTitle * 1.2 },
+  starter: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  starterTag: { position: 'absolute', top: -space.xs, right: space.sm },
+  packs: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  pack: { flexGrow: 1, flexBasis: '45%' },
+  packBody: { alignItems: 'center', gap: space.xxs },
+  packTag: { position: 'absolute', top: -space.xs, left: 0, right: 0, alignItems: 'center' },
+  packGem: { height: component.gem.lg + space.xxs, justifyContent: 'center' },
+  watch: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+});

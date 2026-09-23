@@ -46,8 +46,11 @@ export async function connectWithRetry(
 
 /** Dev override to exercise the gate without turning off the network. */
 let override: 'online' | 'offline' | null = null;
+const listeners = new Set<(online: boolean) => void>();
 export function setNetOverride(mode: 'online' | 'offline' | null) {
   override = mode;
+  if (mode) listeners.forEach((l) => l(mode === 'online'));
+  else checkNet().then((ok) => listeners.forEach((l) => l(ok)));
 }
 
 /** Real check through NetInfo: connected and the internet is not known to be unreachable. */
@@ -58,7 +61,12 @@ export const checkNet: NetCheck = async () => {
 };
 
 export function onNetChange(cb: (online: boolean) => void): () => void {
-  return NetInfo.addEventListener((s) =>
-    cb(override ? override === 'online' : !!s.isConnected && s.isInternetReachable !== false),
+  listeners.add(cb);
+  const stop = NetInfo.addEventListener((st) =>
+    cb(override ? override === 'online' : !!st.isConnected && st.isInternetReachable !== false),
   );
+  return () => {
+    listeners.delete(cb);
+    stop();
+  };
 }

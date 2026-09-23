@@ -14,8 +14,8 @@ src/app/
   _layout.tsx            providers, fonts, splash, NetGate, root Stack
   (hub)/_layout.tsx      custom BottomNav: house · layout-grid · gamepad-2 (center, resumes last game) · shopping-bag · user
   (hub)/index.tsx        hub: featured card → category chips → game carousels → Suas partidas
-  (hub)/biblioteca.tsx   3-column grid + isometric showcase
-  (hub)/loja.tsx         Sem anúncios on top, starter pack, 4-pack shelf, gems for ads
+  (hub)/biblioteca.tsx   flat category tiles (filter) + 3-column grid
+  (hub)/loja.tsx         Sem anúncios on top, starter pack, 4 gem packs (flat cards, no iso shelf), gems for ads
   (hub)/perfil.tsx
   partida/[jogo].tsx     the match shell; loads the cartridge from src/cartridges/registry.ts
   diaria.tsx · sem-anuncios.tsx · ajustes.tsx · gemas-insuficientes.tsx · feedback.tsx   modal popups

@@ -183,3 +183,25 @@ export const motionArt = {
 export const audioArt = {
   volume: { music: 0.55, sfx: 0.8, voice: 0.7 },
 } as const;
+
+/** Hub screen markup (section 03 phone mocks). */
+export const hubArt = {
+  /** Screen background: app.bgTop → #252A55 → app.bg. */
+  background: [primitives.app.bgTop, '#252A55', primitives.app.bg],
+  backgroundStops: [0, 0.45, 1],
+  scrim: primitives.overlay.scrim,
+  sectionTitle: 18,
+  noAdsPill: { h: 26, padX: 10 },
+  settingsButton: 34,
+  resume: { w: 150 },
+  /** Panel entrance (motion "panel"): rises 28px and grows from .94. */
+  panelFrom: { y: 28, scale: 0.94 },
+  /** Mascot placeholder until the 440×440 art (section 11). */
+  mascot: 120,
+  bob: 6,
+  /**
+   * Category tile (flat 2D replacement of the design's isometric showcase — the app has no isometric art).
+   */
+  categoryTile: { h: 84, icon: 28, gap: 8 },
+  dailyCell: 64,
+} as const;

@@ -25,7 +25,7 @@ tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 ```
 
 - A component reads the **highest** layer that fits: `component` → `semantic` / `roles` → never `primitives`.
-  Only `tokens/` and the material primitives (`Glass`, `IsoBox`) read `primitives`.
+  Only `tokens/` and the material primitive `Glass` read `primitives`.
 - Percent tokens (`component.iconBtn.icon = '56%'`) are read with `pct()`. Easings come from `ease('fill')` in
   `src/design-system/motion.ts`, which converts `motion.easing.*` to Reanimated.
 - Player-facing strings (labels, a11y labels, seals) come from `@/copy/pt-BR` (`copy.ds.*`), never inline.
@@ -33,7 +33,7 @@ tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 
 ## Primitives (`src/design-system/primitives/`)
 
-`Glossy` (surface + step, `pressed`, `flat`), `OutlinedText` (variants display/title/counter/label/body/small/caption/micro, `outline`, `step`), `Icon` (Lucide map, `outline` for on-colour), `GemIcon` (xs/sm/md/lg), `Texture` (paper/wood/stone/isoGrid), `Glow` (ready/reward/ad/premium/alert), `IsoBox` (stacked isometric pieces). `formatCompact` / `formatFull` for numbers.
+`Glossy` (surface + step, `pressed`, `flat`), `OutlinedText` (variants display/title/counter/label/body/small/caption/micro, `outline`, `step`), `Icon` (Lucide map, `outline` for on-colour), `GemIcon` (xs/sm/md/lg), `Texture` (paper/wood/stone), `Glow` (ready/reward/ad/premium/alert). `formatCompact` / `formatFull` for numbers.
 
 Step and soft shadow use RN `boxShadow` strings (New Architecture); the gradient uses `expo-linear-gradient`.
 
@@ -42,7 +42,7 @@ Web gotchas (verified in `/guia`):
 - SVG gradient/pattern ids are document-global on web: build them with `useId()`.
 - In style arrays, `padding` after `paddingTop` overrides it. Put the shorthand first.
 
-Components (`src/design-system/components/`): `Tappable` (48px hit area + tap sound via `setTapFeedback`), `Button`, `IconButton`, `Chip`, `Badge`, `Tag`, `Toggle`/`ToggleRow`, `ProgressBar`, `Field`, `ListRow`, `Wallet`, `Panel`, `Popup` (one `primary` + optional `secondary`, stacked), `GameCard`, `FeaturedCard`, `MatchHud`, `BoosterBar`/`BoosterSlot`, `Socket`/`Tile`, `BottomNav`, `Toast`, `FloatingNumber`. The dev showcase is `src/design-system/showcase/components-showcase.tsx`, mounted in `/guia`.
+Components (`src/design-system/components/`): `Tappable` (48px hit area + tap sound via `setTapFeedback`), `Button`, `IconButton`, `Chip`, `Badge`, `Tag`, `Toggle`/`ToggleRow`, `ProgressBar`, `Field`, `ListRow`, `Wallet`, `Panel`, `Popup` (one `primary` + optional `secondary`, stacked), `GameCard`, `CategoryTile`, `FeaturedCard`, `MatchHud`, `BoosterBar`/`BoosterSlot`, `Socket`/`Tile`, `BottomNav`, `Toast`, `FloatingNumber`. The dev showcase is `src/design-system/showcase/components-showcase.tsx`, mounted in `/guia`.
 
 Tests import `describe/it/expect` from `@jest/globals` (TypeScript 6 does not load global test types).
 - A new colour is always a **trio** `{ l, b, s }`. L is the gradient top, B sits at 55 %, S closes the gradient and is the border, step and text outline.
@@ -66,6 +66,10 @@ Pressed: `translateY(step)` and hide the step. Disabled: gray trio, no shine, no
 - Six steps only (`font.style`): display 44, title 26, label 18/14, body 16, small 13, caption 11. Body never under 13.
 - On colour: white + 2px outline in S. On cream: `semantic.text.onCream` (#5A3312). Never use opacity on text.
 - Big numbers are abbreviated (1.2K, 3.4M) with `formatCompact`.
+
+## Flat 2D, no isometric
+
+The app is flat 2D. Do not build isometric boxes, 2:1 projections or three-face props, even where the design shows them (section 02 "Isométrico", hub showcase, shop shelf, section 10 iso props). The `iso` and `texture.isoGrid` tokens stay in `theme.ts` only because it mirrors the design file — never read them. Where the design uses an isometric piece, use a flat glossy block (`CategoryTile`, `Panel`, `GemIcon`) instead.
 
 ## Materials, textures and glow
 

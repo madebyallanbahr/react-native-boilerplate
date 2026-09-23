@@ -38,7 +38,8 @@ If the raw diff is noisy, extract the visible text (strip tags) and the `<script
 | `inset 0 3px 0 rgba(255,255,255,.5)` | absolute 3px `View` at the top |
 | `box-shadow: 0 5px 0 S` (step) | absolute `View` in S behind the piece, offset by `depth.step` |
 | `-webkit-text-stroke: 2px S` | `OutlinedText` (4 shadow copies) |
-| `clip-path` / isometric boxes | `react-native-svg` paths |
+| `clip-path` shapes (gem) | `react-native-svg` paths |
+| isometric boxes, iso shelf/props | **not ported** — flat 2D blocks instead (AGENTS.md) |
 | `container-type` / `cqw` | measure with `onLayout` and compute the size |
 | `@keyframes if*` | Reanimated presets in `src/design-system/motion` |
 | `env(safe-area-inset-top)` | `useSafeAreaInsets()` |

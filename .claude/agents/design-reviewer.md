@@ -22,7 +22,8 @@ Check each item and cite `file:line`:
 8. **Layers** — a cartridge drawing its own HUD, popup, button style, end screen or economy calculation; HUD with other than 3 slots or first slot not the player's.
 9. **Economy** — gems added or subtracted outside `src/economy/rules.ts` / store actions; a power rendered disabled.
 10. **Copy and vocabulary** — inline UI strings outside `src/copy/pt-BR.ts`; on-screen words "booster", "power-up", "coin", "moeda", "cartucho", or "Você está offline".
-11. **Motion** — durations or easings not from `motion.*`, looping animations that do not stop on touch, missing reduced-motion path.
+11. **No isometric** — any 2:1 / three-face isometric drawing, `iso.*` or `texture.isoGrid` tokens, `rotateX`/`rotateZ` projections. The app is flat 2D by decision (AGENTS.md).
+12. **Motion** — durations or easings not from `motion.*`, looping animations that do not stop on touch, missing reduced-motion path.
 
 Output format:
 

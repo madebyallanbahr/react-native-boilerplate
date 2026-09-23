@@ -12,7 +12,6 @@ import {
   Glow,
   Icon,
   icon,
-  IsoBox,
   OutlinedText,
   primitives,
   radius,
@@ -27,6 +26,7 @@ import {
   type TrioName,
 } from '@/design-system';
 import { ComponentsShowcase } from '@/design-system/showcase/components-showcase';
+import { DevServices } from '@/design-system/showcase/dev-services';
 
 /** Dev-only showcase of the design system. Compare it with docs/design/v2.dc.html sections 02, 05, 09 and 13. */
 export default function Guia() {
@@ -153,21 +153,7 @@ export default function Guia() {
         </View>
       </Section>
 
-      <Section title="Isométrico · vitrine">
-        <View style={styles.row}>
-          {categories.map((c, i) => (
-            <IsoBox
-              key={c}
-              size={64}
-              pieces={[
-                { w: 52, d: 38, h: 30 + i * 6, tone: semantic.category[c] },
-                { w: 28, d: 18, h: 8, z: 30 + i * 6, tone: primitives.cream },
-              ]}
-            />
-          ))}
-        </View>
-      </Section>
-
+      <DevServices Section={Section} />
       <ComponentsShowcase Section={Section} />
     </ScrollView>
   );
