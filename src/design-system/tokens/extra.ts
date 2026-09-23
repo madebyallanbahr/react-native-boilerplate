@@ -178,3 +178,8 @@ export const motionArt = {
   loadingDotMin: 0.35,
   floatFadeIn: 0.15,
 } as const;
+
+/** Mixer levels as the design's faders show them (section 12 "Mixagem e regras", `buses`). */
+export const audioArt = {
+  volume: { music: 0.55, sfx: 0.8, voice: 0.7 },
+} as const;

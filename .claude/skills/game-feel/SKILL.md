@@ -39,7 +39,10 @@ Board extras: `cell` (360 ms, 45 ms stagger), `chip` (170 ms), `ring` (idle 2400
 
 0 ms tap sinks 5px + sound → 90 ms piece pops 1.04 + float number → 260 ms HUD counts up (never jumps) → 420 ms gem flies to the wallet (800 ms) → 900 ms wallet pops. The whole chain ends under 1.8 s and the steps run in sequence, never together.
 
-## Sound (`src/services/audio`)
+## Sound (`src/services/audio.ts`)
+
+API: `registerSounds({ tap: require(...), … })`, `playSfx(name)`, `setMusic(source)`, `duckMusic(on)` (popups), `silenceForAd(on)` (ads), `unlockAudio()` (first tap — already wired by `bootServices()` through `setTapFeedback`). Buses follow the Ajustes toggles automatically. Volumes come from `audioArt.volume`.
+
 
 - Effects: `tap`, `confirm`, `gem`, `correct`, `error`, `levelup`, `whoosh` (popup), `lock`. WAV 44.1 kHz/16-bit, loaded at startup, none longer than 400 ms.
 - Music: hub (marimba/ukulele, 100 BPM, 60 s loop), calm games (70 BPM, 90 s), fast games (128 BPM, 45 s). OGG/M4A 128 kbps mono.

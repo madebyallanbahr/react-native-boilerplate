@@ -5,11 +5,16 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { fontAssets, primitives } from '@/design-system';
+import { bootServices } from '@/services/boot';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [loaded, error] = useFonts(fontAssets);
+
+  useEffect(() => {
+    bootServices();
+  }, []);
 
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync();

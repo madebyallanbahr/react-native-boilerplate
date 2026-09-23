@@ -35,7 +35,12 @@ src/app/
 
 ## State
 
-- Read from the zustand stores in `src/state/` with selectors. Do **not** compute economy in a screen. Call an action that goes through `src/economy/rules.ts`.
+- Read from the zustand stores in `src/state/` with selectors: `useWallet`, `useInventory`, `useProgress` (+ `gameLevel`, `totalWins`), `useMonetization` (entitlements, unlocks, daily, adCaps, interstitial), `useSettings`.
+- Do **not** compute economy in a screen or write to those stores directly. Call an action from `src/economy/actions.ts` and show its result:
+  `watchAd`, `adForGems`, `adForPower`, `buyPowerUse`, `buyPowerPack`, `takePower`, `finishMatch`, `doubleMatchGems`, `playInterstitial`, `dailyStatus`, `claimDaily`, `isGameUnlocked`, `unlockGameWithAd`, `unlockGameWithGems`, `buy`, `restorePurchases`, `resetSave`.
+  Results are typed (`'rewarded' | 'dismissed' | 'failed' | 'capped'`, `{ ok, missing }`, `'purchased' | 'cancelled' | 'owned'`): every branch needs a UI state (e.g. `missing` → "Faltam gemas" popup, `failed` → "O anúncio não carregou").
+- Services (`src/services/`) are mocks behind interfaces: `mockAdsConfig.next = 'failed'`, `mockIapConfig.next = 'cancelled'` and `setNetOverride('offline')` exercise the failure screens in dev.
+- Persistence goes through `src/state/kv.ts` (SQLite kv-store on native) / `kv.web.ts` (localStorage on web). Never import `expo-sqlite` elsewhere: on web it needs WASM + COEP headers.
 - Any gem amount shown on screen comes from `useWallet`. Prices come from `economy.prices` / `economy.sinks`.
 - Copy comes from `src/copy/pt-BR.ts`, never inline strings.
 
