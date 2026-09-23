@@ -56,7 +56,8 @@ export function Glossy({
         />
         {!flat && <View style={styles.shine} />}
         <View style={styles.base} />
-        <View style={[styles.content, contentStyle]}>{children}</View>
+        {/* No flexGrow here: on native (Yoga) it lets the piece grow to all the height available (popups). */}
+        <View style={contentStyle}>{children}</View>
       </View>
     </View>
   );
@@ -80,5 +81,4 @@ const styles = StyleSheet.create({
     height: bevel.baseHeight,
     backgroundColor: `rgba(0,0,0,${bevel.baseAlpha})`,
   },
-  content: { flexGrow: 1 },
 });

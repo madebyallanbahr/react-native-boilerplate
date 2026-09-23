@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
@@ -24,9 +24,11 @@ export function HubTopBar() {
   const gems = useWallet((s) => s.gems);
   const removeAds = useMonetization((s) => s.entitlements.removeAds);
   const premium = roles.popupTab.offer;
+  // The tab on screen is where collected gems fly to (it stays so under a popup).
+  const focused = useIsFocused();
   return (
     <View style={styles.row}>
-      <Wallet amount={gems} onAdd={() => router.navigate('/loja')} />
+      <Wallet amount={gems} onAdd={() => router.navigate('/loja')} target={focused} />
       <View style={styles.flex} />
       {!removeAds && (
         <Tappable

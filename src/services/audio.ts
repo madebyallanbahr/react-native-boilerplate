@@ -25,8 +25,12 @@ const state = {
 
 const duckGain = Math.pow(10, audioTokens.duck.amount / 20);
 
+/** Registers the effects and loads their players now, so the first tap already sounds (section 12). */
 export function registerSounds(map: Partial<Record<SfxName, AudioSource>>) {
   Object.assign(sources, map);
+  for (const [name, src] of Object.entries(map) as [SfxName, AudioSource][]) {
+    if (src && !players[name]) players[name] = createAudioPlayer(src);
+  }
 }
 
 export async function initAudio() {

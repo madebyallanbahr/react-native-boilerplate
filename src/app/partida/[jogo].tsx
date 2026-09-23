@@ -1,39 +1,13 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 
-import { gameById } from '@/cartridges/catalog';
-import { Button, MatchHud, OutlinedText, semantic, space } from '@/design-system';
-import { HubBackground } from '@/ui/hub-background';
+import { getCartridge } from '@/cartridges/registry';
+import { MatchNotFound, MatchScreen } from '@/shell/match-screen';
 
-/** Placeholder until the match shell lands (plan phase 6). Keeps the centre "Jogar" button navigable. */
+/** `/partida/<id>`: the shared match shell running the registered cartridge. */
 export default function Partida() {
   const { jogo } = useLocalSearchParams<{ jogo: string }>();
-  const game = gameById(jogo);
-  return (
-    <View style={styles.root}>
-      <HubBackground />
-      <MatchHud
-        tone={game?.category ?? 'palavras'}
-        safeTop
-        topBar
-        onPause={() => router.back()}
-        slots={[
-          { label: 'PONTOS', val: '0' },
-          { label: 'META', val: '—', ink: 'cat' },
-          { label: 'JOGADAS', val: '—', ink: 'cat' },
-        ]}
-      />
-      <View style={styles.center}>
-        <OutlinedText variant="title" color={semantic.text.onApp}>
-          {game?.name ?? jogo}
-        </OutlinedText>
-        <Button label="Hub" intent="secondary" onPress={() => router.back()} />
-      </View>
-    </View>
-  );
+  const def = getCartridge(jogo);
+  if (!def) return <MatchNotFound gameId={jogo} />;
+  // `key` gives each game a fresh controller when navigating between matches.
+  return <MatchScreen key={jogo} gameId={jogo} def={def} />;
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
-});

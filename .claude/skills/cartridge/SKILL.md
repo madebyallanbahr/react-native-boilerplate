@@ -21,7 +21,7 @@ Not allowed: multiplayer, online ranking, long matches, a game-specific currency
 
 ```
 src/cartridges/<id>/
-  index.ts          export default definition: CartridgeDefinition
+  index.tsx         export const <id>: CartridgeDefinition (named export, imported by registry.ts)
   logic.ts          pure state + reducer, no React, no RN imports
   logic.test.ts     jest tests for every rule
   Board.tsx         the board, draws state and dispatches actions
@@ -34,20 +34,31 @@ Register it in `src/cartridges/registry.ts`. `<id>` is the pt-BR category or gam
 
 ```ts
 interface CartridgeDefinition<S, A> {
-  id: string;
-  name: string;                    // shown on screen ("Palavras")
+  id: string;                      // route id, `/partida/<id>`; name/icon come from src/cartridges/catalog.ts
   category: CategoryId;            // 'palavras' | 'numeros' | 'logica' | 'reflexo' | 'cartas'
-  icon: LucideIconName;            // icon.category[category] unless the game has its own
-  powers: PowerId[];               // max 4, taken from the shared POWERS library
-  createGame(level: number, seed: number): S;
-  reduce(state: S, action: A): S;
-  applyPower(state: S, power: PowerId): S;   // returns the same state if the power had no effect
-  hudSlots(state: S, ctx: HudCtx): [HudSlot, HudSlot, HudSlot];
+  powers: readonly PowerId[];      // max 4, from the shared POWERS library, in slot order
+  powerLevels?: Partial<Record<PowerId, number>>;   // slot shows the lock + "NV n" until that level
+  createGame(level: number, seed: number): S;       // use rng(seed) — deterministic
+  reduce(state: S, action: A): S;                   // return the SAME object when nothing changed
+  applyPower(state: S, power: PowerId): S;          // same object = no effect → the shell refunds it
+  hudSlots(state: S, ctx: HudCtx): HudSlots;       // [player slot (ink 'player'), slot, slot]; ctx = { gems, level, best }
   isOver(state: S): boolean;
-  result(state: S): { points: number; stars: 0 | 1 | 2 | 3; gems: number; xp: number };
-  Board: React.ComponentType<{ state: S; dispatch: (a: A) => void }>;
+  outcome(state: S): { points: number; stars: 0 | 1 | 2 | 3; xp: number; gems?: number };
+  continueWith?(state: S, moves: number): S | null; // out of moves → "▶ +5 jogadas" (2 per match)
+  isStuck?(state: S): boolean;                      // no move left but a power can save it → "Sem jogada"
+  Board: ComponentType<{ state: S; dispatch: (a: A) => void; feel: BoardFeel; width: number; height: number; active: boolean }>;
 }
 ```
+
+- `gems` in `outcome` is optional: leave it out and the shell pays the economy default (40 per star). Set it only when the design says the game pays differently (Palavras: 25 per word).
+- The board calls `feel.correct(amount, unit?)` (scored; `unit: 'gems'` when the gain is gems, gold pill), `feel.miss()` (valid move, no score) or `feel.wrong()` (invalid move — it must cost nothing) on every move; the shell plays the sound, the haptic and the floating number. The board never plays audio itself.
+- Never let the game reach a state where no move can score (e.g. the demo keeps a goal piece on the board).
+- `width` is the board width the shell gives you (≤ `matchArt.boardMax`). Size cells from it and remember a glossy piece adds `stroke.border` on each side of its content.
+- Register the definition in `src/cartridges/registry.ts`; the catalog marks the game playable by itself.
+- The board gets `active`: ignore every input (gesture `.enabled(active)`, keyboard listener) when it is false — pause, popups, another screen, end of match.
+- A board that can get stuck but be saved by a power implements `isStuck` (the shell shows "Sem jogada" + Encerrar) and keeps `isOver` false.
+- `src/cartridges/demo/` is the reference implementation (dev only, `/partida/demo`). The real ones: `palavras/` (drag gesture, tap mode) and `numeros/` (swipe, arrow keys on web, arrow buttons).
+- Gesture callbacks read refs (they fire between renders); scope `/* eslint-disable react-hooks/refs */` to the `Gesture.*()` builder only, as in `palavras/Board.tsx`.
 
 ## HUD slots
 
@@ -72,7 +83,7 @@ interface CartridgeDefinition<S, A> {
 
 ## Order of work
 
-1. `logic.ts` + `logic.test.ts` (run `npm test`).
-2. `index.ts` with `hudSlots`, `result`, `powers`.
+1. `logic.ts` + `logic.test.ts` (run `npm test`). Tests import from `@jest/globals`; Reanimated is mocked in `jest.setup.ts`.
+2. `index.tsx` with `hudSlots`, `outcome`, `powers` (HUD labels from `copy.hud`).
 3. `Board.tsx`, checked in `/partida/<id>` on web and on a device.
 4. Register the game, add its card to the hub data, then run the `design-reviewer` agent.

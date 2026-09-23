@@ -2,6 +2,8 @@ export * from './tokens';
 export { fontAssets } from './fonts';
 export { formatCompact, formatFull } from './format';
 export { cssEasing, ease } from './motion';
+export { CountUp, PopIn, Shake, ShineSweep, useSpin, useWalletCount } from './motion-kit';
+export { CoinFlyHost, flyGems, useGemTarget } from './coin-fly';
 
 export { Glossy, type GlossyProps } from './primitives/glossy';
 export {

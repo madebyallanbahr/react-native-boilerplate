@@ -2,7 +2,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Glossy } from '../primitives/glossy';
 import { Icon, type IconName } from '../primitives/icon';
-import { component, pct, radius, semantic } from '../tokens';
+import { component, pct, radius, semantic, type Trio } from '../tokens';
 import { intentTone, type ButtonIntent } from './button';
 import { Tappable } from './tappable';
 
@@ -15,6 +15,11 @@ export type IconButtonProps = {
   onPress?: () => void;
   disabled?: boolean;
   accessibilityLabel: string;
+  /** Custom trio (a game's arrow buttons); overrides the intent colour. */
+  tone?: Trio;
+  /** Glyph colour on a light tone (defaults to the cream ink). */
+  glyphColor?: string;
+  silent?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -27,12 +32,15 @@ export function IconButton({
   onPress,
   disabled,
   accessibilityLabel,
+  tone: toneOverride,
+  glyphColor,
+  silent,
   style,
 }: IconButtonProps) {
   const px = component.iconBtn[size];
   const off = disabled || intent === 'disabled';
-  const tone = off ? semantic.action.disabled : intentTone(intent);
-  const onCream = intent === 'neutral' && !off;
+  const tone = off ? semantic.action.disabled : (toneOverride ?? intentTone(intent));
+  const onCream = (intent === 'neutral' || (toneOverride != null && glyphColor != null)) && !off;
 
   return (
     <Tappable
@@ -41,6 +49,7 @@ export function IconButton({
       width={px}
       height={px}
       accessibilityLabel={accessibilityLabel}
+      silent={silent}
       style={style}>
       {(pressed) => (
         <Glossy
@@ -55,6 +64,7 @@ export function IconButton({
             name={icon}
             size={Math.round(px * pct(component.iconBtn.icon))}
             outline={onCream ? undefined : tone.s}
+            color={onCream ? glyphColor : undefined}
           />
         </Glossy>
       )}

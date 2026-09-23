@@ -172,7 +172,7 @@ describe('purchases', () => {
 describe('levels', () => {
   it('derives level and progress from xp', () => {
     expect(levelFromXp(0)).toBe(1);
-    expect(levelFromXp(250)).toBe(3);
-    expect(levelProgress(250)).toBe(0.5);
+    expect(levelFromXp(650)).toBe(3);
+    expect(levelProgress(450)).toBe(0.5);
   });
 });

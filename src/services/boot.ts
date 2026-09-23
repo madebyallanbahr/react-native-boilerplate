@@ -1,12 +1,13 @@
 import { setTapFeedback } from '@/design-system/feedback';
 import { useSettings } from '@/state/settings';
 
-import { initAudio, playSfx, setBuses, unlockAudio } from './audio';
+import { initAudio, playSfx, registerSounds, setBuses, unlockAudio } from './audio';
 import { feedbackQueue } from './feedback-queue';
 import { setHapticsEnabled } from './haptics';
 import { Platform } from 'react-native';
 
 import { onNetChange, setNetOverride } from './net';
+import { SOUNDS } from './sounds';
 
 let booted = false;
 
@@ -26,6 +27,7 @@ export function bootServices() {
   }
 
   initAudio().catch(() => {});
+  registerSounds(SOUNDS);
   setTapFeedback(() => {
     unlockAudio();
     playSfx('tap');

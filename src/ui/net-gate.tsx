@@ -1,11 +1,11 @@
-import { usePathname } from 'expo-router';
+import { router, useRootNavigationState } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { copy } from '@/copy/pt-BR';
 import { Button, OutlinedText, ProgressBar, roles, semantic, space } from '@/design-system';
-import { checkNet, connectWithRetry, onNetChange } from '@/services/net';
+import { checkNet, connectWithRetry, NET, onNetChange, sleep } from '@/services/net';
 import { useMonetization } from '@/state/monetization';
 
 import { HubBackground } from './hub-background';
@@ -25,7 +25,8 @@ export function NetGate({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState(0);
   const [dropped, setDropped] = useState(false);
   const [busy, setBusy] = useState(false);
-  const inMatch = usePathname().startsWith('/partida');
+  // A match anywhere in the stack (even under Ajustes or "Faltam gemas") keeps playing through a drop.
+  const inMatch = useRootNavigationState()?.routes?.some((r) => r.name.startsWith('partida')) ?? false;
 
   useEffect(() => {
     let alive = true;
@@ -40,13 +41,21 @@ export function NetGate({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // NetInfo reports short "offline" blips (iOS does it right after launch). A drop only counts when a new
+    // check, a moment later, still fails.
+    let alive = true;
+    const confirmDrop = () =>
+      sleep(NET.retryDelaysMs[0])
+        .then(checkNet)
+        .then((ok) => alive && !ok && setDropped(true));
     const stop = onNetChange((online) => {
-      if (!online) setDropped(true);
+      if (!online) confirmDrop();
     });
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') checkNet().then((ok) => !ok && setDropped(true));
+      if (s === 'active') checkNet().then((ok) => !ok && confirmDrop());
     });
     return () => {
+      alive = false;
       stop();
       sub.remove();
     };
@@ -91,6 +100,11 @@ function Opening({ progress }: { progress: number }) {
 function Gate({ busy, onRetry }: { busy: boolean; onRetry: () => void }) {
   const removeAds = useMonetization((s) => s.entitlements.removeAds);
   const insets = useSafeAreaInsets();
+
+  // Popups are native modals on iOS and draw above any JS view, this gate included: close them first.
+  useEffect(() => {
+    if (router.canDismiss()) router.dismissAll();
+  }, []);
   return (
     <View style={[StyleSheet.absoluteFill, styles.center, { paddingBottom: insets.bottom + space.xl }]}>
       <HubBackground />

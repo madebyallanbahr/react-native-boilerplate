@@ -74,7 +74,7 @@ describe('powers', () => {
 
 describe('match', () => {
   it('pays the gems, saves progress and asks for an interstitial every third match', async () => {
-    const r = { points: 1568, stars: 3 as const, gems: 120, xp: 60 };
+    const r = { points: 1568, stars: 3 as const, xp: 60 };
     expect((await actions.finishMatch('palavras', r)).showInterstitial).toBe(false);
     expect((await actions.finishMatch('palavras', r)).showInterstitial).toBe(false);
     expect((await actions.finishMatch('palavras', r)).showInterstitial).toBe(true);
@@ -83,9 +83,17 @@ describe('match', () => {
     expect(useProgress.getState().lastGame).toBe('palavras');
   });
 
-  it('doubles the match gems with an ad', async () => {
-    await actions.doubleMatchGems(80);
+  it("pays 40 per star by default, or the game's own amount", async () => {
+    expect((await actions.finishMatch('demo', { points: 1, stars: 2, xp: 0 })).gems).toBe(80);
+    expect((await actions.finishMatch('demo', { points: 1, stars: 1, xp: 0, gems: 150 })).gems).toBe(150);
+    expect(useWallet.getState().gems).toBe(300 + 80 + 150);
+  });
+
+  it('doubles the match gems with an ad and returns the new total', async () => {
+    expect(await actions.doubleMatchGems(80)).toEqual({ outcome: 'rewarded', total: 160 });
     expect(useWallet.getState().gems).toBe(380);
+    mockAdsConfig.next = 'failed';
+    expect(await actions.doubleMatchGems(80)).toEqual({ outcome: 'failed', total: 80 });
   });
 });
 
@@ -104,7 +112,7 @@ describe('store', () => {
     expect(await actions.buy('sem_anuncios')).toBe('purchased');
     expect(useWallet.getState().gems).toBe(500);
     expect(await actions.buy('sem_anuncios')).toBe('owned');
-    const r = { points: 1, stars: 1 as const, gems: 0, xp: 0 };
+    const r = { points: 1, stars: 0 as const, xp: 0 };
     for (let i = 0; i < 3; i++) await actions.finishMatch('numeros', r);
     expect((await actions.finishMatch('numeros', r)).showInterstitial).toBe(false);
   });
@@ -138,7 +146,7 @@ describe('locked games', () => {
 describe('reset save', () => {
   it('starts over but keeps purchases', async () => {
     await actions.buy('sem_anuncios');
-    await actions.finishMatch('palavras', { points: 10, stars: 1, gems: 40, xp: 10 });
+    await actions.finishMatch('palavras', { points: 10, stars: 1, xp: 10 });
     actions.resetSave();
     expect(useWallet.getState().gems).toBe(300);
     expect(useProgress.getState().games).toEqual({});

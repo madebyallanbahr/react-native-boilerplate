@@ -1,9 +1,20 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
-import { formatFull, GemIcon, Glossy, hubArt, OutlinedText, radius, roles, space } from '@/design-system';
+import {
+  flyGems,
+  formatFull,
+  GemIcon,
+  Glossy,
+  hubArt,
+  motion,
+  OutlinedText,
+  radius,
+  roles,
+  space,
+} from '@/design-system';
 import { claimDaily, dailyStatus } from '@/economy/actions';
 import { DAILY } from '@/economy/config';
 import { dailyReward, type DailyStatus } from '@/economy/rules';
@@ -20,6 +31,7 @@ import { showToast } from '@/ui/toast';
 export default function Diaria() {
   const [status, setStatus] = useState<DailyStatus | null>(null);
   const [busy, setBusy] = useState(false);
+  const todayCell = useRef<View>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -35,6 +47,8 @@ export default function Diaria() {
     playSfx('gem');
     haptic('levelup');
     showToast(copy.daily.claimed(gems));
+    // Measured before the popup closes; flies once it has closed, to the hub wallet.
+    await flyGems(todayCell, { delay: motion.chain.coinFly });
     router.back();
   };
 
@@ -47,7 +61,7 @@ export default function Diaria() {
       intent="daily"
       primary={
         status?.canClaim
-          ? { label: copy.daily.claim, onPress: claim, loading: busy }
+          ? { label: copy.daily.claim, onPress: claim, loading: busy, shine: true }
           : { label: copy.daily.tomorrow, intent: 'disabled', onPress: () => router.back() }
       }>
       <Mascot size={hubArt.mascot / 2} />
@@ -75,7 +89,9 @@ export default function Diaria() {
                 color={onColor ? undefined : roles.ink.soft}>
                 {copy.daily.day(day)}
               </OutlinedText>
-              <GemIcon size="sm" />
+              <View ref={isToday ? todayCell : undefined} collapsable={false}>
+                <GemIcon size="sm" />
+              </View>
               <OutlinedText
                 variant="caption"
                 outline={onColor ? tone.s : undefined}

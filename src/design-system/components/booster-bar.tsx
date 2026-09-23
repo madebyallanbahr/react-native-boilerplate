@@ -5,7 +5,7 @@ import { copy } from '@/copy/pt-BR';
 import { Glossy } from '../primitives/glossy';
 import { Icon, type IconName } from '../primitives/icon';
 import { OutlinedText } from '../primitives/outlined-text';
-import { boosterArt, component, layout, opacity, roles, type Trio } from '../tokens';
+import { boosterArt, component, layout, opacity, roles, stroke, type Trio } from '../tokens';
 import { Badge } from './badge';
 import { IconButton } from './icon-button';
 import { Tappable } from './tappable';
@@ -26,15 +26,25 @@ export type BoosterSlotData = {
  * Booster slot (component.booster): cream slot of 54px with the power's colour block (30px) and the counter
  * at the bottom-right. Locked slots stay tappable so the shell can say which level unlocks them.
  */
-export function BoosterSlot({ slot, onPress }: { slot: BoosterSlotData; onPress: () => void }) {
+export function BoosterSlot({
+  slot,
+  onPress,
+  size = component.booster.slot,
+}: {
+  slot: BoosterSlotData;
+  onPress: () => void;
+  /** Slot side; shrinks on narrow phones (to boosterArt.slot.min; Tappable keeps the 48px hit area). */
+  size?: number;
+}) {
   const b = component.booster;
+  const icon = Math.round((b.icon * size) / b.slot);
   const locked = slot.lockedUntil != null;
   const block = locked ? roles.material.stone : slot.tone;
   return (
     <Tappable
       onPress={onPress}
-      width={b.slot}
-      height={b.slot}
+      width={size}
+      height={size}
       accessibilityLabel={locked ? copy.ds.lockedA11y(slot.name, slot.lockedUntil!) : slot.name}>
       {(pressed) => (
         <View>
@@ -45,16 +55,16 @@ export function BoosterSlot({ slot, onPress }: { slot: BoosterSlotData; onPress:
             stepColor={roles.rail.s}
             radius={boosterArt.slot.r}
             pressed={pressed}
-            contentStyle={[styles.slot, { width: b.slot, height: b.slot }, locked && styles.dim]}>
+            contentStyle={[styles.slot, { width: size, height: size }, locked && styles.dim]}>
             <Glossy
               tone={block}
               depth="chip"
               step={0}
               radius={boosterArt.block.r}
-              contentStyle={[styles.block, { width: b.icon, height: b.icon }]}>
+              contentStyle={[styles.block, { width: icon, height: icon }]}>
               <Icon
                 name={locked ? 'lock' : slot.icon}
-                size={Math.round(b.icon * boosterArt.block.icon)}
+                size={Math.round(icon * boosterArt.block.icon)}
                 outline={block.s}
               />
             </Glossy>
@@ -80,12 +90,25 @@ export function BoosterBar({
   slots,
   onUse,
   onSettings,
+  width,
 }: {
   slots: BoosterSlotData[];
   onUse: (id: string) => void;
   onSettings: () => void;
+  /** Width the bar may take; the slots shrink (down to boosterArt.slot.min) to fit narrow phones. */
+  width?: number;
 }) {
   const rail = boosterArt.rail;
+  const shown = slots.slice(0, layout.booster.slots);
+  // Every glossy piece adds its 2px border on each side of its content (gear + N slots).
+  const border = stroke.border * 2;
+  const fixed = rail.pad * 2 + border + (component.iconBtn.sm + border) + rail.gap * shown.length;
+  const size = width
+    ? Math.max(
+        boosterArt.slot.min,
+        Math.min(component.booster.slot, Math.floor((width - fixed) / Math.max(1, shown.length)) - border),
+      )
+    : component.booster.slot;
   return (
     <Glossy
       tone={roles.rail}
@@ -101,8 +124,8 @@ export function BoosterBar({
         onPress={onSettings}
         accessibilityLabel={copy.ds.settings}
       />
-      {slots.slice(0, layout.booster.slots).map((s) => (
-        <BoosterSlot key={s.id} slot={s} onPress={() => onUse(s.id)} />
+      {shown.map((s) => (
+        <BoosterSlot key={s.id} slot={s} size={size} onPress={() => onUse(s.id)} />
       ))}
     </Glossy>
   );

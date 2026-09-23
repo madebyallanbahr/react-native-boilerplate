@@ -11,6 +11,8 @@ export type TappableProps = {
   width?: number;
   height?: number;
   accessibilityLabel?: string;
+  /** No tap sound: the action plays its own (a game move). */
+  silent?: boolean;
   style?: StyleProp<ViewStyle>;
   children: (pressed: boolean) => ReactNode;
 };
@@ -27,6 +29,7 @@ export function Tappable({
   width,
   height,
   accessibilityLabel,
+  silent,
   style,
   children,
 }: TappableProps) {
@@ -37,7 +40,7 @@ export function Tappable({
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={disabled ? undefined : tapFeedback}
+      onPressIn={disabled || silent ? undefined : tapFeedback}
       disabled={disabled}
       hitSlop={hitSlop}
       accessibilityRole="button"

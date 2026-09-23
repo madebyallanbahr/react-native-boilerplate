@@ -67,8 +67,17 @@ export function Toast({
  * Floating number (motion "float"): the number gained rises 72px and fades in one second,
  * without touching the HUD. Mount it with a new `key` for every gain.
  */
-export function FloatingNumber({ value, kind = 'success' }: { value: string; kind?: ToastKind }) {
-  const tone: Trio = semantic.feedback[kind];
+export function FloatingNumber({
+  value,
+  kind = 'success',
+  tone: toneOverride,
+}: {
+  value: string;
+  kind?: ToastKind;
+  /** A tone outside the feedback set (gems rise in gold: matchArt.gainTone). */
+  tone?: Trio;
+}) {
+  const tone: Trio = toneOverride ?? semantic.feedback[kind];
   const reduced = useReducedMotion();
   const p = useSharedValue(0);
 

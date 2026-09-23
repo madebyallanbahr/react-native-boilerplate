@@ -227,7 +227,7 @@ export function ComponentsShowcase({
           topBar
           level={28}
           levelPct={0.64}
-          gems="2.8K"
+          gems={2840}
           slots={[
             { label: 'PONTOS', val: '1.568', ink: 'player' },
             { label: 'RECORDE', val: '11.300', ink: 'soft' },

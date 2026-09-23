@@ -1,9 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRef } from 'react';
+import Animated from 'react-native-reanimated';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { copy } from '@/copy/pt-BR';
 
+import { useGemTarget } from '../coin-fly';
+import { formatCompact } from '../format';
+import { CountUp, useWalletCount } from '../motion-kit';
 import { GemIcon } from '../primitives/gem';
 import { OutlinedText } from '../primitives/outlined-text';
 import { hudArt, layout, radius, roles, semantic, stroke, surfaceArt, type CategoryId } from '../tokens';
@@ -27,7 +32,10 @@ export type MatchHudProps = {
   level?: number | string;
   /** 0..1 */
   levelPct?: number;
-  gems?: string;
+  /** Wallet amount: it counts and pops when collected gems land ("carteira pulsa"). */
+  gems?: number;
+  /** The match is on screen: collected gems fly to this wallet. */
+  walletTarget?: boolean;
   compact?: boolean;
   /** Full-screen match: pad the rail with max(10, safe-area top). */
   safeTop?: boolean;
@@ -44,7 +52,8 @@ export function MatchHud({
   topBar,
   level = 1,
   levelPct = 0,
-  gems = '0',
+  gems = 0,
+  walletTarget,
   compact,
   safeTop,
   onPause,
@@ -62,6 +71,9 @@ export function MatchHud({
   const ink = (i: HudInk) => (i === 'player' ? roles.ink.strong : i === 'soft' ? roles.ink.soft : t.s);
   const cream = roles.material.cream;
   const pause = hudArt.pause;
+  const gemRef = useRef<View>(null);
+  const holding = useGemTarget(gemRef, walletTarget);
+  const wallet = useWalletCount(gems, holding);
 
   return (
     <View
@@ -115,13 +127,15 @@ export function MatchHud({
               </View>
               <HudLevelBar value={levelPct} />
             </View>
-            <View style={[styles.wallet, { borderColor: t.s }]}>
+            <Animated.View style={[styles.wallet, { borderColor: t.s }, wallet.pulse]}>
               <LinearGradient colors={hudArt.wallet.fill} style={StyleSheet.absoluteFill} />
-              <GemIcon size={hudArt.wallet.gem} />
+              <View ref={gemRef} collapsable={false}>
+                <GemIcon size={hudArt.wallet.gem} />
+              </View>
               <OutlinedText variant="counter" color={surfaceArt.walletInk} style={styles.gems}>
-                {gems}
+                {formatCompact(wallet.shown)}
               </OutlinedText>
-            </View>
+            </Animated.View>
           </View>
         )}
 
@@ -133,13 +147,11 @@ export function MatchHud({
               </OutlinedText>
               <View style={[styles.plaque, { borderColor: t.s, borderRadius: h.plaque.r }]}>
                 <LinearGradient colors={[cream.l, cream.b]} style={StyleSheet.absoluteFill} />
-                <OutlinedText
-                  variant="counter"
+                <Plaque
+                  val={c.val}
                   color={ink(c.ink ?? (i === 0 ? 'player' : 'cat'))}
                   style={{ fontSize: valFont, lineHeight: valFont * 1.15, textAlign: 'center' }}
-                  numberOfLines={1}>
-                  {c.val}
-                </OutlinedText>
+                />
               </View>
             </View>
           ))}
@@ -147,6 +159,18 @@ export function MatchHud({
       </View>
     </View>
   );
+}
+
+/** A plain number counts up to its new value ("o placar conta"); other values ("4 de 6", "2.8K") just change. */
+function Plaque({ val, color, style }: { val: string; color: string; style: object }) {
+  const n = /^\d{1,3}(\.\d{3})*$/.test(val) ? Number(val.replace(/\./g, '')) : null;
+  if (n == null)
+    return (
+      <OutlinedText variant="counter" color={color} style={style} numberOfLines={1}>
+        {val}
+      </OutlinedText>
+    );
+  return <CountUp value={n} variant="counter" color={color} style={style} numberOfLines={1} />;
 }
 
 const styles = StyleSheet.create({

@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { fontAssets, roles } from '@/design-system';
+import { CoinFlyHost, fontAssets, roles } from '@/design-system';
 import { bootServices } from '@/services/boot';
 import { NetGate } from '@/ui/net-gate';
 import { ToastHost } from '@/ui/toast';
@@ -47,7 +47,8 @@ export default function RootLayout() {
           <Stack.Screen name="liberar" options={popup} />
           <Stack.Screen name="guia" />
         </Stack>
-        {/* Inside the gate: toasts never draw over "Sem conexão". */}
+        {/* Inside the gate: toasts and flying gems never draw over "Sem conexão". */}
+        <CoinFlyHost />
         <ToastHost />
       </NetGate>
     </GestureHandlerRootView>

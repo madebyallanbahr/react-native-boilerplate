@@ -1,9 +1,20 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
-import { component, Glossy, hubArt, Icon, OutlinedText, pct, roles, space } from '@/design-system';
+import {
+  component,
+  flyGems,
+  Glossy,
+  hubArt,
+  Icon,
+  motion,
+  OutlinedText,
+  pct,
+  roles,
+  space,
+} from '@/design-system';
 import { buy } from '@/economy/actions';
 import { PRODUCTS } from '@/economy/config';
 import { useMonetization } from '@/state/monetization';
@@ -14,6 +25,7 @@ import { showToast } from '@/ui/toast';
 export default function SemAnuncios() {
   const owned = useMonetization((s) => s.entitlements.removeAds);
   const [busy, setBusy] = useState(false);
+  const icon = useRef<View>(null);
   const premium = roles.popupTab.offer;
 
   const purchase = async () => {
@@ -22,6 +34,8 @@ export default function SemAnuncios() {
     setBusy(false);
     if (r === 'purchased' || r === 'owned') {
       showToast(copy.shop.thanks);
+      // The bundled gems fly to the hub wallet once the popup has closed.
+      if (r === 'purchased') await flyGems(icon, { delay: motion.chain.coinFly });
       router.back();
     }
     if (r === 'cancelled') showToast(copy.shop.cancelled, 'info');
@@ -35,14 +49,22 @@ export default function SemAnuncios() {
       primary={
         owned
           ? { label: copy.shop.owned, intent: 'disabled', onPress: () => router.back() }
-          : { label: PRODUCTS.sem_anuncios.price, intent: 'premium', onPress: purchase, loading: busy }
+          : {
+              label: PRODUCTS.sem_anuncios.price,
+              intent: 'premium',
+              onPress: purchase,
+              loading: busy,
+              shine: true,
+            }
       }>
       <Glossy tone={premium} depth="chip" radius={component.iconBtn.r} contentStyle={styles.icon}>
-        <Icon
-          name="infinity"
-          size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
-          outline={premium.s}
-        />
+        <View ref={icon} collapsable={false}>
+          <Icon
+            name="infinity"
+            size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
+            outline={premium.s}
+          />
+        </View>
       </Glossy>
       <View style={styles.perks}>
         {copy.removeAds.perks.map((p) => (

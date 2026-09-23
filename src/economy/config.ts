@@ -50,4 +50,5 @@ export const POWER_PACK = { uses: 3, gems: economy.sinks.boosterPack3 } as const
 
 /** Not in design: stock of each power a new player starts with, and XP needed per level. */
 export const START = { gems: 300, powerStock: 2 } as const;
-export const XP_PER_LEVEL = 100;
+/** About one Palavras round (≈ 320 xp) per level. */
+export const XP_PER_LEVEL = 300;

@@ -9,6 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { ShineSweep } from '../motion-kit';
 import { Glossy } from '../primitives/glossy';
 import { Glow } from '../primitives/glow';
 import { Icon, type IconName } from '../primitives/icon';
@@ -38,6 +39,8 @@ export type ButtonProps = {
   loading?: boolean;
   /** Glow marks the one thing ready to be tapped on the screen (max one per screen). */
   glow?: boolean;
+  /** "Brilho passando": the featured purchase or claim while it waits (RESGATAR, Sem anúncios). */
+  shine?: boolean;
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -51,6 +54,7 @@ export function Button({
   disabled,
   loading,
   glow,
+  shine,
   fullWidth,
   style,
 }: ButtonProps) {
@@ -67,6 +71,7 @@ export function Button({
       pressed={pressed}
       flat={off}
       contentStyle={[styles.face, { height: m.h, paddingHorizontal: m.px }]}>
+      {shine && !off && <ShineSweep active={!pressed && !loading} />}
       <View style={[styles.row, loading && styles.hidden]}>
         {icon && <Icon name={icon} size={m.font + 4} outline={onCream ? undefined : tone.s} />}
         <OutlinedText

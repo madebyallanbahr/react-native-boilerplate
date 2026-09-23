@@ -37,6 +37,10 @@ tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 
 Step and soft shadow use RN `boxShadow` strings (New Architecture); the gradient uses `expo-linear-gradient`.
 
+Native gotchas (verified on iPhone):
+- Never put `flex: 1` / `flexGrow` on the inside of a self-sized piece (e.g. Glossy's content). In Yoga, unlike CSS, a growing child inside a parent limited by the available height (a centred popup, a horizontal ScrollView) grows to that whole height. Only grow along a row, or inside a parent with a fixed size.
+- Web screenshots do not prove native layout: check popups and horizontal lists on a device.
+
 Web gotchas (verified in `/guia`):
 - A bare `<Svg>` is not positioned on web, so an absolute sibling (a gradient fill) paints over it. Wrap every react-native-svg drawing in a `View` (as `Icon` and `GemIcon` do).
 - SVG gradient/pattern ids are document-global on web: build them with `useId()`.

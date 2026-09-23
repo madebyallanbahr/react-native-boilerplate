@@ -1,8 +1,12 @@
-import { StyleSheet } from 'react-native';
+import { useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { copy } from '@/copy/pt-BR';
 
 import { formatCompact } from '../format';
+import { useGemTarget } from '../coin-fly';
+import { useWalletCount } from '../motion-kit';
 import { GemIcon } from '../primitives/gem';
 import { Glass } from '../primitives/glass';
 import { Glossy } from '../primitives/glossy';
@@ -12,25 +16,33 @@ import { Tappable } from './tappable';
 
 /**
  * Wallet (component.wallet, section 03 top bar): dark glass pill with the gem, the amount and a green "+"
- * that opens the shop. Icon and number always together.
+ * that opens the shop. Icon and number always together. `target` (the screen is focused) makes it the wallet
+ * where collected gems fly to; the number counts and the pill pops when they land.
  */
-export function Wallet({ amount, onAdd }: { amount: number; onAdd?: () => void }) {
+export function Wallet({ amount, onAdd, target }: { amount: number; onAdd?: () => void; target?: boolean }) {
   const w = component.wallet;
   const plus = roles.plus;
+  const gemRef = useRef<View>(null);
+  const holding = useGemTarget(gemRef, target);
+  const { shown, pulse } = useWalletCount(amount, holding);
   const pill = (
-    <Glass radius={w.r} style={styles.pill}>
-      <GemIcon size={w.gem} />
-      <OutlinedText variant="counter" color={roles.white} style={styles.amount}>
-        {formatCompact(amount)}
-      </OutlinedText>
-      {onAdd && (
-        <Glossy tone={plus} depth="chip" step={0} radius={radius.chip} contentStyle={styles.plus}>
-          <OutlinedText variant="caption" outline={plus.s} style={styles.plusText}>
-            +
-          </OutlinedText>
-        </Glossy>
-      )}
-    </Glass>
+    <Animated.View style={pulse}>
+      <Glass radius={w.r} style={styles.pill}>
+        <View ref={gemRef} collapsable={false}>
+          <GemIcon size={w.gem} />
+        </View>
+        <OutlinedText variant="counter" color={roles.white} style={styles.amount}>
+          {formatCompact(shown)}
+        </OutlinedText>
+        {onAdd && (
+          <Glossy tone={plus} depth="chip" step={0} radius={radius.chip} contentStyle={styles.plus}>
+            <OutlinedText variant="caption" outline={plus.s} style={styles.plusText}>
+              +
+            </OutlinedText>
+          </Glossy>
+        )}
+      </Glass>
+    </Animated.View>
   );
 
   if (!onAdd) return pill;

@@ -17,12 +17,15 @@ src/app/
   (hub)/biblioteca.tsx   flat category tiles (filter) + 3-column grid
   (hub)/loja.tsx         Sem anúncios on top, starter pack, 4 gem packs (flat cards, no iso shelf), gems for ads
   (hub)/perfil.tsx
-  partida/[jogo].tsx     the match shell; loads the cartridge from src/cartridges/registry.ts
+  partida/[jogo].tsx     the match shell (src/shell/: useMatch + MatchScreen); loads the cartridge from src/cartridges/registry.ts
   diaria.tsx · sem-anuncios.tsx · ajustes.tsx · gemas-insuficientes.tsx · feedback.tsx   modal popups
   guia.tsx               dev-only design system showcase (__DEV__)
 ```
 
 - Route segments are pt-BR because the player can see them.
+- Leaving a screen: `goBackOrHub()` (src/ui/leave.ts), never a bare `router.back()` — a deep link has no history.
+- Ad failures show `AdFailedPopup` (src/ui/ad-failed-popup.tsx) with a retry of the same action — inside the match, or the `/anuncio-falhou?acao=` route elsewhere. Never just a toast.
+- In-screen popups (pause, power purchase, continue, end of match) are `PopupScreen` inside an absolute View. Decisions that must not be lost to a stray tap pass `dismissOnScrim={false}`.
 - Popups are modal routes (`presentation: 'transparentModal'`) rendered with the `Popup` component: wood frame, a title tab coloured by intent, a red X outside the corner, and **one** primary button.
 
 ## Layout rules (section 05, grid)

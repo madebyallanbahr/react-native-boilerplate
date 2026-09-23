@@ -1,11 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
 import {
   Button,
   component,
+  flyGems,
   font,
   formatFull,
   GemIcon,
@@ -50,6 +51,10 @@ const TONES = {
 export default function Loja() {
   const entitlements = useMonetization((s) => s.entitlements);
   const [busy, setBusy] = useState<Sku | 'ad' | null>(null);
+  // Where the gems of each offer leave from when they fly to the wallet.
+  const offerGem = useRef<View>(null);
+  const starterGem = useRef<View>(null);
+  const adButton = useRef<View>(null);
   const [adsLeft, setAdsLeft] = useState<number>(AD_SPOTS.gemas.perDay);
 
   useFocusEffect(
@@ -58,11 +63,14 @@ export default function Loja() {
     }, []),
   );
 
-  const purchase = async (sku: Sku) => {
+  const purchase = async (sku: Sku, from: RefObject<View | null>) => {
     setBusy(sku);
     const r: BuyOutcome = await buy(sku);
     setBusy(null);
-    if (r === 'purchased') showToast(copy.shop.thanks);
+    if (r === 'purchased') {
+      showToast(copy.shop.thanks);
+      flyGems(from);
+    }
     if (r === 'cancelled') showToast(copy.shop.cancelled, 'info');
     if (r === 'failed') showToast(copy.shop.failed, 'warning');
   };
@@ -72,7 +80,10 @@ export default function Loja() {
     const r = await adForGems();
     setBusy(null);
     adsLeftToday('gemas').then(setAdsLeft);
-    if (r === 'rewarded') showToast(copy.shop.adGems(AD_SPOTS.gemas.gems));
+    if (r === 'rewarded') {
+      showToast(copy.shop.adGems(AD_SPOTS.gemas.gems));
+      flyGems(adButton);
+    }
     if (r === 'failed') router.push({ pathname: '/anuncio-falhou', params: { acao: 'gemas' } });
   };
 
@@ -90,11 +101,13 @@ export default function Loja() {
           step={0}
           radius={component.iconBtn.r}
           contentStyle={styles.offerIcon}>
-          <Icon
-            name="infinity"
-            size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
-            color={premium.s}
-          />
+          <View ref={offerGem} collapsable={false}>
+            <Icon
+              name="infinity"
+              size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
+              color={premium.s}
+            />
+          </View>
         </Glossy>
         <View style={styles.flex}>
           <OutlinedText variant="title" outline={premium.s} style={styles.offerTitle}>
@@ -111,8 +124,9 @@ export default function Loja() {
             label={PRODUCTS.sem_anuncios.price}
             intent="purchase"
             size="sm"
+            shine
             loading={busy === 'sem_anuncios'}
-            onPress={() => purchase('sem_anuncios')}
+            onPress={() => purchase('sem_anuncios', offerGem)}
           />
         )}
       </Glossy>
@@ -120,7 +134,9 @@ export default function Loja() {
       {!entitlements.starterPack && (
         <View>
           <Panel material="cream" contentStyle={styles.starter}>
-            <GemIcon size="lg" />
+            <View ref={starterGem} collapsable={false}>
+              <GemIcon size="lg" />
+            </View>
             <View style={styles.flex}>
               <OutlinedText variant="title" style={styles.offerTitle}>
                 {copy.shop.starter}
@@ -134,7 +150,7 @@ export default function Loja() {
               intent="purchase"
               size="md"
               loading={busy === 'pacote_inicial'}
-              onPress={() => purchase('pacote_inicial')}
+              onPress={() => purchase('pacote_inicial', starterGem)}
             />
           </Panel>
           <Tag label={copy.shop.discount(starter.discount)} kind="discount" style={styles.starterTag} />
@@ -144,42 +160,15 @@ export default function Loja() {
       <View>
         <SectionHeader title={copy.shop.gems} />
         <View style={styles.packs}>
-          {PACKS.map((p, i) => {
-            const tone = TONES[p.tone];
-            const product = PRODUCTS[p.sku];
-            return (
-              <View key={p.sku} style={styles.pack}>
-                <Panel material="cream" contentStyle={styles.packBody}>
-                  <View style={styles.packGem}>
-                    <GemIcon size={hubArt.packGem[i]} />
-                  </View>
-                  <OutlinedText variant="counter" color={tone.s}>
-                    {formatFull(PRODUCTS[p.sku].gems)}
-                  </OutlinedText>
-                  <OutlinedText variant="caption" color={roles.ink.soft}>
-                    {'bonus' in product ? copy.shop.bonus(product.bonus) : copy.packs[p.sku]}
-                  </OutlinedText>
-                  <Button
-                    label={PRODUCTS[p.sku].price}
-                    intent="purchase"
-                    size="sm"
-                    fullWidth
-                    loading={busy === p.sku}
-                    onPress={() => purchase(p.sku)}
-                  />
-                </Panel>
-                {p.tag && (
-                  <View style={styles.packTag} pointerEvents="none">
-                    <Tag
-                      label={p.tag}
-                      kind={p.tone === 'purple' ? 'new' : 'featured'}
-                      style={styles.center}
-                    />
-                  </View>
-                )}
-              </View>
-            );
-          })}
+          {PACKS.map((p, i) => (
+            <PackCard
+              key={p.sku}
+              pack={p}
+              gem={hubArt.packGem[i]}
+              busy={busy === p.sku}
+              onBuy={(from) => purchase(p.sku, from)}
+            />
+          ))}
         </View>
       </View>
 
@@ -192,16 +181,63 @@ export default function Loja() {
             {adsLeft > 0 ? copy.shop.watchLeft(adsLeft, AD_SPOTS.gemas.perDay) : copy.shop.watchNone}
           </OutlinedText>
         </View>
-        <Button
-          label={copy.shop.watchReward(AD_SPOTS.gemas.gems)}
-          intent="ad"
-          size="md"
-          disabled={adsLeft <= 0}
-          loading={busy === 'ad'}
-          onPress={watch}
-        />
+        <View ref={adButton} collapsable={false}>
+          <Button
+            label={copy.shop.watchReward(AD_SPOTS.gemas.gems)}
+            intent="ad"
+            size="md"
+            disabled={adsLeft <= 0}
+            loading={busy === 'ad'}
+            onPress={watch}
+          />
+        </View>
       </Panel>
     </HubScreen>
+  );
+}
+
+/** One gem pack on the shelf; its gem is where the bought gems fly from. */
+function PackCard({
+  pack,
+  gem,
+  busy,
+  onBuy,
+}: {
+  pack: (typeof PACKS)[number];
+  gem: number;
+  busy: boolean;
+  onBuy: (from: RefObject<View | null>) => void;
+}) {
+  const gemRef = useRef<View>(null);
+  const tone = TONES[pack.tone];
+  const product = PRODUCTS[pack.sku];
+  return (
+    <View style={styles.pack}>
+      <Panel material="cream" contentStyle={styles.packBody}>
+        <View ref={gemRef} collapsable={false} style={styles.packGem}>
+          <GemIcon size={gem} />
+        </View>
+        <OutlinedText variant="counter" color={tone.s}>
+          {formatFull(product.gems)}
+        </OutlinedText>
+        <OutlinedText variant="caption" color={roles.ink.soft}>
+          {'bonus' in product ? copy.shop.bonus(product.bonus) : copy.packs[pack.sku]}
+        </OutlinedText>
+        <Button
+          label={product.price}
+          intent="purchase"
+          size="sm"
+          fullWidth
+          loading={busy}
+          onPress={() => onBuy(gemRef)}
+        />
+      </Panel>
+      {pack.tag && (
+        <View style={styles.packTag} pointerEvents="none">
+          <Tag label={pack.tag} kind={pack.tone === 'purple' ? 'new' : 'featured'} style={styles.center} />
+        </View>
+      )}
+    </View>
   );
 }
 

@@ -100,6 +100,9 @@ export const roles = {
   white: semantic.text.onColor,
   /** Dark glass material (bars and pills over a scene). */
   glass: primitives.glass,
+  /** Unlit end-of-match medal: flat brown disc with the wood edge (section 06 "Fim de partida"). */
+  medalOff: { l: primitives.ink.soft, b: primitives.ink.soft, s: primitives.wood.s },
+  medalOn: semantic.action.purchase,
   appBg: primitives.app.bg,
   appDeep: primitives.app.bgDeep,
 } as const;
@@ -139,12 +142,18 @@ export const popupArt = {
   core: { r: 14, pad: 14, shine: 'inset 0 3px 0 rgba(255,255,255,.8)' },
   tab: { font: 17, lineHeight: 22, padX: 22, step: 4, r: 12 },
   close: { top: 6 },
+  /**
+   * Invisible margin around the popup so the X (which sits over the corner) and its 48px hit area stay
+   * inside the parent's bounds — on iOS/Android a touch outside the parent never reaches the child.
+   */
+  touchMargin: 16,
 } as const;
 
 /** Booster bar markup (section 05 "Barra de ajudas"). */
 export const boosterArt = {
   rail: { pad: 12, gap: 10, step: 6, stepColor: primitives.gold.s, r: 22 },
-  slot: { r: 14, step: 3 },
+  /** Slot side on narrow phones: the full-screen match uses min(52px, 12.4vw) → 40px at 320. */
+  slot: { r: 14, step: 3, min: 40 },
   block: { r: 10, icon: 0.6 },
 } as const;
 
@@ -179,6 +188,16 @@ export const motionArt = {
   glowPulseMin: 0.45,
   loadingDotMin: 0.35,
   floatFadeIn: 0.15,
+  /**
+   * ifShine (section 03 RESGATAR, section 06 R$ 14,90): a white band 40 % of the button wide crosses it
+   * from −160 % to 320 % of its own width in the first 60 % of motion.duration.shine, then rests.
+   */
+  shine: { band: 0.4, from: -1.6, to: 3.2, travel: 0.6, color: 'rgba(255,255,255,.55)' },
+  /**
+   * ifCoin: the gem hops up and back (−14, −30) at 30 % growing to 1.15, then flies to the wallet shrinking to
+   * .55 and fading out as it lands. `safety` releases the wallet if a flight never lands (source gone).
+   */
+  coin: { hop: { x: -14, y: -30 }, hopAt: 0.3, scaleHop: 1.15, scaleEnd: 0.55, gem: 'md', safety: 300 },
 } as const;
 
 /** Mixer levels as the design's faders show them (section 12 "Mixagem e regras", `buses`). */
@@ -212,4 +231,81 @@ export const hubArt = {
    */
   categoryTile: { h: 84, icon: 28, gap: 8 },
   dailyCell: 64,
+} as const;
+
+/** Full-screen match scenes (section 07/08 prototypes); other categories fall back to the app background. */
+export const sceneArt = {
+  palavras: { colors: ['#8FD6FF', '#4FA5E8', '#2E7FB8'], stops: [0, 0.35, 1] },
+  numeros: { colors: ['#FFD79A', '#F2A742', '#C97516'], stops: [0, 0.38, 1] },
+} as const;
+
+/** Match shell markup (section 06 "Fim de partida", section 08 full-screen prototype). */
+export const matchArt = {
+  /** Board width cap: section 08 prototype `min(360px, 92vw)`. */
+  boardMax: 360,
+  floatTop: 0.14,
+  /** Gems gained on the board rise in a gold pill (section 07 "+25": #FFB100, S #A85400); points in green. */
+  gainTone: { gems: semantic.action.purchase, points: semantic.feedback.success },
+  /** Piece icon inside a board cell (component.nav/iconBtn use 52–56 %). */
+  pieceIcon: 0.52,
+  /** End-of-match stars: round medals on the wood frame, above the cream block. */
+  medal: {
+    side: 38,
+    center: 46,
+    gap: 6,
+    tilt: 12,
+    raise: 8,
+    top: -8,
+    bottom: 10,
+    starSide: 20,
+    starCenter: 26,
+    step: 3,
+  },
+  /** Gold rays behind the end-of-match popup (repeating conic gradient, 9° wedges). */
+  rays: { size: 520, wedge: 9, color: 'rgba(255,210,74,.22)' },
+  score: { font: 40, lineHeight: 1 },
+  gemPill: { font: 15, lineHeight: 20 },
+  /** Números board frame step (section 08: `0 6px 0 #C9A86A`) and the arrow buttons (48px, 8px apart). */
+  numBoardStep: 6,
+  arrow: 48,
+} as const;
+
+/**
+ * Palavras full-screen layout (section 07 prototype markup): everything scales with the viewport.
+ * cell min(28px, 9vw, 3.1dvh) · band min(34px, 4.2dvh) · diamond min(300px, 36dvh, 84vw) · the rows panel
+ * padding clamp(6px, 1.2dvh, 10px), row gap clamp(2px, .5dvh, 5px) · section gap clamp(6px, 1.4dvh, 14px).
+ * The letter is `component.wordDiamond.letter.fsSize` = side × .225 (44px at the 196px side of the match mock).
+ */
+export const palavrasArt = {
+  cell: { max: 28, vw: 0.09, vh: 0.031, min: 16 },
+  band: { max: 34, vh: 0.042, min: 24 },
+  side: { max: 300, vh: 0.36, vw: 0.84 },
+  panel: { r: 18, step: 6, pad: [6, 0.012, 10], rowGap: [2, 0.005, 5] },
+  gap: [6, 0.014, 14],
+  letterShare: 0.225,
+  columnGap: 8,
+  clue: { disc: 22, step: 4, lines: 2 },
+  hintPill: { edge: 'rgba(255,255,255,.5)', padX: 16, padY: 4 },
+  plate: { edge: 'rgba(255,255,255,.3)', shine: 'inset 0 3px 0 rgba(255,255,255,.16)', r: 28 },
+  /** Reactions table (section 07): shuffle spins the plate in 500 ms. */
+  spinMs: 500,
+  /**
+   * Idle ring (section 07 "Ocioso", ifRing): a 2px ring at inset 5 %, turned 45°, pulses opacity .18 ↔ .5
+   * and scale 1 ↔ 1.06 every motion.board.idleRing while nothing is selected.
+   */
+  ring: { inset: '5%', r: 32, turn: 45, alpha: [0.18, 0.5], scale: 1.06 },
+} as const;
+
+/** Números full-screen markup (section 08 fsNum). */
+export const numerosArt = {
+  /** Board side: min(360px, 92vw, 52dvh). */
+  board: { max: 360, vw: 0.92, vh: 0.52 },
+  /** "Chegou a 2048" chip over the board: bottom 8, radius 16, Baloo 21px, 5px step, padding 8/22. */
+  won: { bottom: 8, r: 16, font: 21, step: 5, padX: 22, padY: 8 },
+  /** The hint lights the best arrow for 2.2 s (numReactions "Dica · 2,2 s"). */
+  hintMs: 2200,
+  /** Opening tiles (NUM_SEED): the first is always 2, the second is 2 with 80 %. */
+  seedSecondTwo: 0.8,
+  /** Arrow buttons: cream with the gold S edge, glyph in the soft ink. */
+  arrowEdge: primitives.gold.s,
 } as const;

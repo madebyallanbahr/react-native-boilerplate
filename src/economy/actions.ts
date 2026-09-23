@@ -71,6 +71,11 @@ export function buyPowerPack(id: PowerId): rules.SpendResult {
   return r;
 }
 
+/** Gives back one use of a power that turned out to have no effect ("nada é gasto"). */
+export function refundPower(id: PowerId) {
+  useInventory.getState().add(id, 1);
+}
+
 /** One use for one rewarded ad. */
 export async function adForPower(id: PowerId): Promise<AdOutcome> {
   const r = await watchAd('ajuda');
@@ -80,29 +85,35 @@ export async function adForPower(id: PowerId): Promise<AdOutcome> {
 
 // ---------- match ----------
 
-export type MatchResult = { points: number; stars: 0 | 1 | 2 | 3; gems: number; xp: number };
+/** What a finished match is worth; `gems` overrides the default 40-per-star pay (e.g. Palavras). */
+export type MatchResult = { points: number; stars: 0 | 1 | 2 | 3; xp: number; gems?: number };
 
 /**
- * Records a finished match: pays its gems, saves progress and counts it towards the interstitial.
- * Returns whether the end screen should show an interstitial (`playInterstitial` then says whether to
- * offer "Sem anúncios").
+ * Records a finished match: pays its gems (the game's own amount, or 40 per star), saves progress and
+ * counts it towards the interstitial. Tells the end screen what was paid, whether to show an interstitial
+ * on the way out, and whether the "×2" ad is still available today.
  */
 export async function finishMatch(gameId: string, r: MatchResult) {
   const now = await serverNow();
-  addGems(r.gems);
+  const gems = r.gems ?? rules.matchWinGems(r.stars);
+  addGems(gems);
   useProgress.getState().record(gameId, { points: r.points, xp: r.xp, won: r.stars > 0, at: now });
   const interstitial = rules.afterMatch(money().interstitial);
   money().patch({ interstitial });
   return {
+    gems,
     showInterstitial: rules.shouldShowInterstitial(interstitial, now, money().entitlements.removeAds),
+    canDouble: gems > 0 && rules.adAvailable(money().adCaps, 'dobrar', dayKey(now)),
   };
 }
 
-/** "▶ ×2 GEMAS" on the end screen: the match gems are paid once more. */
-export async function doubleMatchGems(gems: number): Promise<AdOutcome> {
-  const r = await watchAd('dobrar');
-  if (r === 'rewarded') addGems(rules.doubled(gems) - gems);
-  return r;
+/** "▶ ×2 GEMAS" on the end screen: the match gems are paid once more. Returns the new total. */
+export async function doubleMatchGems(gems: number): Promise<{ outcome: AdOutcome; total: number }> {
+  const outcome = await watchAd('dobrar');
+  if (outcome !== 'rewarded') return { outcome, total: gems };
+  const total = rules.doubled(gems);
+  addGems(total - gems);
+  return { outcome, total };
 }
 
 /** Shows the interstitial the end screen asked for. Returns true when "Sem anúncios" should be offered. */

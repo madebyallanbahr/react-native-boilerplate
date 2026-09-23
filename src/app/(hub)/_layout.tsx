@@ -30,7 +30,8 @@ export default function HubLayout() {
   const select = async (key: string) => {
     if (key === 'jogar') {
       // Same server clock as the hub's featured card.
-      const id = lastGame ?? featuredGame(dayKey(await serverNow())).id;
+      const id = lastGame ?? featuredGame(dayKey(await serverNow()))?.id;
+      if (!id) return;
       router.push({ pathname: '/partida/[jogo]', params: { jogo: id } });
       return;
     }

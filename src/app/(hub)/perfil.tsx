@@ -33,6 +33,15 @@ export default function Perfil() {
             />
           );
         })}
+        {__DEV__ && (
+          <ListRow
+            title={copy.dev.guide}
+            subtitle={copy.dev.guideSub}
+            icon="layout-dashboard"
+            iconTone={roles.info}
+            onPress={() => router.push('/guia')}
+          />
+        )}
         <ListRow
           title={copy.settings.title}
           icon="settings"
