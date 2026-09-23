@@ -1,22 +1,15 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
-
+// Placeholder until the hub lands (plan phase 5).
 export default function Index() {
   return (
-    <ThemedView style={styles.container}>
-      <ThemedText>Edit src/app/index.tsx to edit this screen.</ThemedText>
-    </ThemedView>
+    <View style={styles.container}>
+      <Text style={styles.text}>IdleForge</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: Spacing.four,
-  },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1E2145' },
+  text: { color: '#FFF3DA', fontSize: 26, fontWeight: '800' },
 });

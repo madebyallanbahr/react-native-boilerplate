@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Nunito:wght@400..1000&display=swap" rel="stylesheet">
+  <style>
+    body{margin:0;background:#1E2145;font-family:'Nunito',sans-serif}
+    a{color:#FFB100}a:hover{color:#FFFFFF}
+  </style>
+</helmet>
+<div style="border-radius:0 0 22px 22px;border:2px solid {{ toneS }};border-top:none;background:linear-gradient(180deg,{{ toneL }},{{ toneB }} 60%,{{ toneS }});box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 6px 0 {{ toneS }},0 10px 14px rgba(0,0,0,.3);padding:{{ railPad }};display:grid;gap:9px;box-sizing:border-box">
+
+  <sc-if value="{{ topBar }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="width:34px;height:34px;flex:none;border-radius:12px;border:2px solid {{ toneS }};background:linear-gradient(180deg,#FFFDF0,#F5E8C7);box-shadow:inset 0 3px 0 rgba(255,255,255,.85),0 3px 0 {{ toneS }};display:grid;place-items:center">
+        <div style="display:flex;gap:3px"><div style="width:4px;height:14px;border-radius:2px;background:{{ toneS }}"></div><div style="width:4px;height:14px;border-radius:2px;background:{{ toneS }}"></div></div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-weight:900;font-size:10px;letter-spacing:.1em;color:#FFF;-webkit-text-stroke:2px {{ toneS }};paint-order:stroke fill">NÍVEL {{ level }}</span><span style="font-family:'Baloo 2',cursive;font-weight:800;font-size:12px;color:#FFF;-webkit-text-stroke:2px {{ toneS }};paint-order:stroke fill">{{ levelPct }}</span></div>
+        <div style="height:14px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 2px 3px rgba(0,0,0,.4);padding:2px;box-sizing:border-box">
+          <div style="height:100%;border-radius:999px;background:linear-gradient(180deg,#A6F24F,#68D317 55%,#4FA80F);box-shadow:inset 0 2px 0 rgba(255,255,255,.55);width:{{ levelPct }};transition:width .9s cubic-bezier(.2,.7,.3,1)"></div>
+        </div>
+      </div>
+      <div style="flex:none;display:flex;align-items:center;gap:5px;border-radius:999px;border:2px solid {{ toneS }};background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.42));box-shadow:inset 0 2px 0 rgba(255,255,255,.14);padding:3px 10px 3px 4px">
+        <div style="position:relative;width:18px;height:18px;flex:none">
+          <div style="position:absolute;inset:0;clip-path:polygon(24% 3%,76% 3%,99% 37%,50% 98%,1% 37%);background:#A85400"></div>
+          <div style="position:absolute;inset:8%;clip-path:polygon(24% 3%,76% 3%,99% 37%,50% 98%,1% 37%);background:linear-gradient(180deg,#FFE79A,#FFB100 52%,#E07A00)">
+            <div style="position:absolute;inset:0;clip-path:polygon(24% 3%,76% 3%,80% 37%,20% 37%);background:#FFF3C4"></div>
+            <div style="position:absolute;inset:0;clip-path:polygon(1% 37%,50% 37%,50% 98%);background:rgba(255,255,255,.16)"></div>
+            <div style="position:absolute;inset:0;clip-path:polygon(50% 37%,99% 37%,50% 98%);background:rgba(122,59,0,.22)"></div>
+            <div style="position:absolute;left:1%;right:1%;top:35%;height:4%;background:rgba(255,255,255,.55)"></div>
+          </div>
+        </div>
+        <div style="font-family:'Baloo 2',cursive;font-weight:800;font-size:13px;color:#FFE9C7;line-height:1">{{ gems }}</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;align-items:stretch">
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="3">
+      <div style="min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div style="font-weight:900;font-size:{{ labelFont }};color:#FFF;-webkit-text-stroke:2px {{ toneS }};paint-order:stroke fill;line-height:1;white-space:nowrap">{{ c.label }}</div>
+        <div style="width:100%;box-sizing:border-box;border-radius:11px;border:2px solid {{ toneS }};background:linear-gradient(180deg,#FFFDF0,#F5E8C7);box-shadow:inset 0 3px 0 rgba(255,255,255,.8);padding:4px 2px;text-align:center;font-family:'Baloo 2',cursive;font-size:{{ valFont }};font-weight:800;color:{{ c.color }};line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.val }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:360,&quot;height&quot;:150},
+&quot;tone&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;palavras&quot;,&quot;numeros&quot;,&quot;logica&quot;,&quot;reflexo&quot;,&quot;cartas&quot;],&quot;default&quot;:&quot;palavras&quot;,&quot;tsType&quot;:&quot;'palavras'|'numeros'|'logica'|'reflexo'|'cartas'&quot;,&quot;section&quot;:&quot;Cartucho&quot;},
+&quot;slots&quot;:{&quot;editor&quot;:null,&quot;default&quot;:null,&quot;tsType&quot;:&quot;{label:string,val:string,ink?:'player'|'soft'|'cat'}[]&quot;,&quot;section&quot;:&quot;Cartucho&quot;},
+&quot;topBar&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Trilho&quot;},
+&quot;level&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;28&quot;,&quot;tsType&quot;:&quot;string|number&quot;,&quot;section&quot;:&quot;Trilho&quot;},
+&quot;levelPct&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;64%&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Trilho&quot;},
+&quot;gems&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;2.8K&quot;,&quot;tsType&quot;:&quot;string|number&quot;,&quot;section&quot;:&quot;Trilho&quot;},
+&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Medida&quot;},
+&quot;safeTop&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Medida&quot;}}">
+const TONES = {
+  palavras: {l:'#6FCBFF', b:'#3FB6FF', s:'#0D3F80'},
+  numeros:  {l:'#FFCF5C', b:'#FFB100', s:'#A85400'},
+  logica:   {l:'#7EE028', b:'#68D317', s:'#2E7A0A'},
+  reflexo:  {l:'#FF6B62', b:'#FF3B30', s:'#8F1A22'},
+  cartas:   {l:'#D96BFA', b:'#C53BF6', s:'#6E0F9E'},
+};
+const INK = { player:'#5A3312', soft:'#8A5A2B' };
+const FALLBACK = [
+  {label:'GEMAS', val:'2.8K', ink:'player'},
+  {label:'PALAVRAS', val:'4 de 6', ink:'cat'},
+  {label:'NÍVEL', val:'24', ink:'cat'},
+];
+
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const t = TONES[p.tone] || TONES.palavras;
+    const compact = !!p.compact;
+    const slots = (Array.isArray(p.slots) && p.slots.length ? p.slots : FALLBACK).slice(0, 3);
+    return {
+      toneL: t.l, toneB: t.b, toneS: t.s,
+      cells: slots.map(c => ({ label: c.label || '', val: c.val == null ? '' : String(c.val),
+        color: c.ink === 'player' || c.ink === 'ink' ? INK.player : c.ink === 'soft' ? INK.soft : t.s })),
+      labelFont: compact ? '9px' : '10px',
+      valFont: compact ? '14px' : '16px',
+      railPad: p.safeTop ? 'max(10px, env(safe-area-inset-top)) 10px 10px'
+        : compact ? '10px 8px 9px' : '10px',
+      topBar: !!p.topBar,
+      level: p.level == null ? '28' : String(p.level),
+      levelPct: p.levelPct || '64%',
+      gems: p.gems == null ? '2.8K' : String(p.gems),
+    };
+  }
+}
+</script>
+</body>
+</html>
