@@ -12,14 +12,26 @@ Raw token file from the design: `docs/design/theme.reference.js`.
 ## Token layers
 
 ```
-tokens/primitives.ts   raw values: colour trios {l,b,s}, ink, app, glass, overlay
-tokens/semantic.ts     role in the UI: action, category, surface, feedback, counter, tile, numTile, text
-tokens/*.ts            stroke, radius, depth, bevel, space, hit, font, motion, icon, layout, state, texture, glow, iso, opacity, border, audio, economy
-tokens/component.ts    final size of each piece: button.lg.h, booster.slot, popup.r …
+tokens/theme.ts   mechanical port of docs/design/theme.reference.js, same keys and values, `as const`:
+                  primitives (trios {l,b,s}, ink, app, glass, overlay) → semantic (action, category, surface,
+                  feedback, counter, tile, numTile, text) → component (button.lg.h, booster.slot, popup.r …),
+                  plus stroke, radius, depth, bevel, space, hit, font, motion, icon, layout, state, texture,
+                  glow, iso, opacity, border, audio, economy
+tokens/extra.ts   values the design draws in markup but theme.js lacks (gem art, progress fill, drop shadows),
+                  each with the design file/section it came from
+tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 ```
 
 - A component reads the **highest** layer that fits: `component` → `semantic` → (only inside tokens) `primitives`.
-- Never write a hex or a raw number in a component or screen. If the value is missing, add it to the right token file first, with the design section in a comment.
+- Never write a hex or a raw number in a component or screen. If the value is missing, add it to `extra.ts` with the design section in a comment. Change `theme.ts` only through the `design-import` skill.
+
+## Primitives (`src/design-system/primitives/`)
+
+`Glossy` (surface + step, `pressed`, `flat`), `OutlinedText` (variants display/title/counter/label/body/small/caption/micro, `outline`, `step`), `Icon` (Lucide map, `outline` for on-colour), `GemIcon` (xs/sm/md/lg), `Texture` (paper/wood/stone/isoGrid), `Glow` (ready/reward/ad/premium/alert), `IsoBox` (stacked isometric pieces). `formatCompact` / `formatFull` for numbers.
+
+Step and soft shadow use RN `boxShadow` strings (New Architecture); the gradient uses `expo-linear-gradient`.
+
+Tests import `describe/it/expect` from `@jest/globals` (TypeScript 6 does not load global test types).
 - A new colour is always a **trio** `{ l, b, s }`. L is the gradient top, B sits at 55 %, S closes the gradient and is the border, step and text outline.
 
 ## The glossy recipe (every surface)
