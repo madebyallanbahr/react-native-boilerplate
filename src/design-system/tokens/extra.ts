@@ -1,3 +1,5 @@
+import { primitives } from './theme';
+
 /**
  * Values that the design draws in markup but that are not in theme.js (section 13).
  * Each group names where it comes from in docs/design so it can be re-checked on a design import.
@@ -34,4 +36,23 @@ export const dropShadow = {
   card: '0 8px 10px rgba(0,0,0,.25)',
   panel: '0 16px 24px rgba(0,0,0,.3)',
   phone: '0 24px 40px rgba(0,0,0,.3)',
+} as const;
+
+/** Hub and component art from the v2 markup (section 03 hub mock, section 05 cards/chips/nav/progress). */
+export const surfaceArt = {
+  /** Hub hero ("EM DESTAQUE"): crimson body with the gold edge and step. */
+  hero: { l: primitives.crimson.l, b: primitives.crimson.b, s: primitives.gold.s },
+  /** Veil over a locked / coming-soon game card. */
+  veil: 'rgba(14,16,40,.55)',
+  /** Square art well inside a game card. */
+  artWell: { fill: 'rgba(255,255,255,.22)', edge: 'rgba(255,255,255,.4)' },
+  /** Idle bottom-nav icon tint. */
+  navIdle: '#9C93D6',
+  /** Thin progress bar track and edge (over the app background). */
+  track: '#0E1028',
+  trackEdge: 'rgba(255,255,255,.18)',
+  /** Wallet amount on dark glass (MatchHud). */
+  walletInk: '#FFE9C7',
+  /** Popup / booster-bar rail bottom shade. */
+  railShade: 'rgba(0,0,0,.18)',
 } as const;

@@ -31,6 +31,13 @@ tokens/index.ts   types: Trio, TrioName, CategoryId, ActionIntent, DepthName
 
 Step and soft shadow use RN `boxShadow` strings (New Architecture); the gradient uses `expo-linear-gradient`.
 
+Web gotchas (verified in `/guia`):
+- A bare `<Svg>` is not positioned on web, so an absolute sibling (a gradient fill) paints over it. Wrap every react-native-svg drawing in a `View` (as `Icon` and `GemIcon` do).
+- SVG gradient/pattern ids are document-global on web: build them with `useId()`.
+- In style arrays, `padding` after `paddingTop` overrides it. Put the shorthand first.
+
+Components (`src/design-system/components/`): `Tappable` (48px hit area + tap sound via `setTapFeedback`), `Button`, `IconButton`, `Chip`, `Badge`, `Tag`, `Toggle`/`ToggleRow`, `ProgressBar`, `Field`, `ListRow`, `Wallet`, `Panel`, `Popup`, `GameCard`, `FeaturedCard`, `MatchHud`, `BoosterBar`/`BoosterSlot`, `Socket`/`Tile`, `BottomNav`, `Toast`, `FloatingNumber`. The dev showcase is `src/design-system/showcase/components-showcase.tsx`, mounted in `/guia`.
+
 Tests import `describe/it/expect` from `@jest/globals` (TypeScript 6 does not load global test types).
 - A new colour is always a **trio** `{ l, b, s }`. L is the gradient top, B sits at 55 %, S closes the gradient and is the border, step and text outline.
 

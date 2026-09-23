@@ -33,9 +33,24 @@ export function IsoBox({ pieces, size = 96 }: { pieces: IsoPiece[]; size?: numbe
         const y0 = -p.d / 2;
         const x1 = p.w / 2;
         const y1 = p.d / 2;
-        const top = [project(x0, y0, z + p.h), project(x1, y0, z + p.h), project(x1, y1, z + p.h), project(x0, y1, z + p.h)];
-        const left = [project(x0, y1, z + p.h), project(x1, y1, z + p.h), project(x1, y1, z), project(x0, y1, z)];
-        const right = [project(x1, y0, z + p.h), project(x1, y1, z + p.h), project(x1, y1, z), project(x1, y0, z)];
+        const top = [
+          project(x0, y0, z + p.h),
+          project(x1, y0, z + p.h),
+          project(x1, y1, z + p.h),
+          project(x0, y1, z + p.h),
+        ];
+        const left = [
+          project(x0, y1, z + p.h),
+          project(x1, y1, z + p.h),
+          project(x1, y1, z),
+          project(x0, y1, z),
+        ];
+        const right = [
+          project(x1, y0, z + p.h),
+          project(x1, y1, z + p.h),
+          project(x1, y1, z),
+          project(x1, y0, z),
+        ];
         return (
           <G key={i}>
             <Polygon points={poly(left)} fill={p.tone.b} />

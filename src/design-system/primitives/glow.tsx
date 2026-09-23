@@ -39,7 +39,11 @@ export function Glow({ kind, radius, active = true, style, children }: GlowProps
 
   useEffect(() => {
     if (!active || reduced) return;
-    pulse.value = withRepeat(withTiming(0.45, { duration: g.pulse / 2, easing: Easing.inOut(Easing.ease) }), -1, true);
+    pulse.value = withRepeat(
+      withTiming(0.45, { duration: g.pulse / 2, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true,
+    );
     return () => cancelAnimation(pulse);
   }, [active, reduced, g.pulse, pulse]);
 

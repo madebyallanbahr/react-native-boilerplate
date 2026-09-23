@@ -26,6 +26,7 @@ import {
   type TextureKind,
   type TrioName,
 } from '@/design-system';
+import { ComponentsShowcase } from '@/design-system/showcase/components-showcase';
 
 /** Dev-only showcase of the design system. Compare it with docs/design/v2.dc.html sections 02, 05, 09 and 13. */
 export default function Guia() {
@@ -35,12 +36,15 @@ export default function Guia() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl }]}>
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.xxl },
+      ]}>
       <OutlinedText variant="display" outline={primitives.gold.s} step={3}>
         Guia
       </OutlinedText>
       <OutlinedText variant="small" color={semantic.text.onAppSoft}>
-        Design system IdleForge v2 · primitivos da fase 2
+        Design system IdleForge v2 · primitivos e componentes
       </OutlinedText>
 
       <Section title="Paleta em trios">
@@ -89,7 +93,10 @@ export default function Guia() {
 
       <Section title="Brilho · um por tela">
         <Glow kind="ready" radius={component.button.xl.r}>
-          <Glossy tone={semantic.action.primary} radius={component.button.xl.r} contentStyle={styles.buttonXl}>
+          <Glossy
+            tone={semantic.action.primary}
+            radius={component.button.xl.r}
+            contentStyle={styles.buttonXl}>
             <OutlinedText variant="label" outline={semantic.action.primary.s}>
               Jogar
             </OutlinedText>
@@ -100,7 +107,12 @@ export default function Guia() {
       <Section title="Ícones · sobre cor e sobre creme">
         <View style={styles.wrap}>
           {UI_ICONS.map(([name, tone]) => (
-            <Glossy key={name} tone={primitives[tone]} depth="chip" radius={component.iconBtn.r} contentStyle={styles.iconBlock}>
+            <Glossy
+              key={name}
+              tone={primitives[tone]}
+              depth="chip"
+              radius={component.iconBtn.r}
+              contentStyle={styles.iconBlock}>
               <Icon name={name} outline={primitives[tone].s} />
             </Glossy>
           ))}
@@ -126,7 +138,12 @@ export default function Guia() {
       <Section title="Materiais">
         <View style={styles.wrap}>
           {MATERIALS.map(([kind, tone]) => (
-            <Glossy key={kind} tone={primitives[tone]} depth="card" radius={radius.card} contentStyle={styles.material}>
+            <Glossy
+              key={kind}
+              tone={primitives[tone]}
+              depth="card"
+              radius={radius.card}
+              contentStyle={styles.material}>
               <Texture kind={kind} />
               <OutlinedText variant="caption" outline={primitives[tone].s}>
                 {kind}
@@ -150,6 +167,8 @@ export default function Guia() {
           ))}
         </View>
       </Section>
+
+      <ComponentsShowcase Section={Section} />
     </ScrollView>
   );
 }
@@ -179,7 +198,18 @@ function PressSample({ intent }: { intent: ActionIntent }) {
   );
 }
 
-const TRIOS: TrioName[] = ['cyan', 'gold', 'green', 'red', 'purple', 'crimson', 'pink', 'wood', 'cream', 'gray'];
+const TRIOS: TrioName[] = [
+  'cyan',
+  'gold',
+  'green',
+  'red',
+  'purple',
+  'crimson',
+  'pink',
+  'wood',
+  'cream',
+  'gray',
+];
 const INTENTS = (Object.keys(semantic.action) as ActionIntent[]).filter((i) => i !== 'disabled');
 const UI_ICONS: [IconName, TrioName][] = [
   ['house', 'gold'],
@@ -229,5 +259,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  material: { width: component.card.w, height: component.card.w, alignItems: 'center', justifyContent: 'flex-end', padding: space.xs },
+  material: {
+    width: component.card.w,
+    height: component.card.w,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    padding: space.xs,
+  },
 });

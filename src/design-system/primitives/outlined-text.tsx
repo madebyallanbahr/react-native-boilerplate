@@ -1,17 +1,55 @@
-import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextProps,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 
 import { font, semantic, stroke } from '../tokens';
 
 /** The six type steps of section 02/13, plus `small` and `micro` for notes and HUD labels. */
 export const textVariants = {
-  display: { fontFamily: font.family.display, fontSize: font.size.display, lineHeight: font.size.display * font.lineHeight.tight },
+  display: {
+    fontFamily: font.family.display,
+    fontSize: font.size.display,
+    lineHeight: font.size.display * font.lineHeight.tight,
+  },
   title: { fontFamily: font.family.display, fontSize: font.size.title, lineHeight: font.size.title * 1.1 },
-  counter: { fontFamily: font.family.display, fontSize: font.style.counter.size, lineHeight: font.style.counter.size * 1.15 },
-  label: { fontFamily: font.family.ui, fontSize: font.style.label.size, textTransform: 'uppercase', letterSpacing: font.style.label.size * font.tracking.caps * 0.5 },
-  body: { fontFamily: font.family.body, fontSize: font.size.body, lineHeight: font.size.body * font.lineHeight.relaxed },
-  small: { fontFamily: font.family.bodyStrong, fontSize: font.size.small, lineHeight: font.size.small * font.lineHeight.normal },
-  caption: { fontFamily: font.family.ui, fontSize: font.size.caption, lineHeight: font.size.caption * font.lineHeight.snug },
-  micro: { fontFamily: font.family.ui, fontSize: font.size.micro, textTransform: 'uppercase', letterSpacing: font.size.micro * font.tracking.caps },
+  counter: {
+    fontFamily: font.family.display,
+    fontSize: font.style.counter.size,
+    lineHeight: font.style.counter.size * 1.15,
+  },
+  label: {
+    fontFamily: font.family.ui,
+    fontSize: font.style.label.size,
+    textTransform: 'uppercase',
+    letterSpacing: font.style.label.size * font.tracking.caps * 0.5,
+  },
+  body: {
+    fontFamily: font.family.body,
+    fontSize: font.size.body,
+    lineHeight: font.size.body * font.lineHeight.relaxed,
+  },
+  small: {
+    fontFamily: font.family.bodyStrong,
+    fontSize: font.size.small,
+    lineHeight: font.size.small * font.lineHeight.normal,
+  },
+  caption: {
+    fontFamily: font.family.ui,
+    fontSize: font.size.caption,
+    lineHeight: font.size.caption * font.lineHeight.snug,
+  },
+  micro: {
+    fontFamily: font.family.ui,
+    fontSize: font.size.micro,
+    textTransform: 'uppercase',
+    letterSpacing: font.size.micro * font.tracking.caps,
+  },
 } satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof textVariants;
@@ -76,7 +114,12 @@ export function OutlinedText({
       style={[
         base,
         styles.copy,
-        { color: outline, textShadowColor: outline, textShadowRadius: 0, textShadowOffset: { width: dx, height: dy } },
+        {
+          color: outline,
+          textShadowColor: outline,
+          textShadowRadius: 0,
+          textShadowOffset: { width: dx, height: dy },
+        },
       ]}>
       {children}
     </Text>
