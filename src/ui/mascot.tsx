@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { ease, Glossy, hubArt, Icon, motion, radius, roles } from '@/design-system';
+import { component, ease, Glossy, hubArt, Icon, motion, pct, radius, roles } from '@/design-system';
 
 /**
  * Mascot placeholder (section 11: 440×440 art for the opening, the daily reward and the connection gate).
@@ -35,7 +35,7 @@ export function Mascot({ size = hubArt.mascot }: { size?: number }) {
         depth="panel"
         radius={radius.popup}
         contentStyle={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="gamepad-2" size={Math.round(size * 0.5)} outline={tone.s} />
+        <Icon name="gamepad-2" size={Math.round(size * pct(component.iconBtn.icon))} outline={tone.s} />
       </Glossy>
     </Animated.View>
   );

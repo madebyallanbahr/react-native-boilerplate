@@ -6,17 +6,18 @@ import { copy } from '@/copy/pt-BR';
 import {
   Button,
   component,
+  font,
   formatFull,
   GemIcon,
   Glossy,
   Icon,
   OutlinedText,
   Panel,
+  pct,
   hubArt,
   roles,
   space,
   Tag,
-  type GemSize,
   type Trio,
 } from '@/design-system';
 import { adForGems, adsLeftToday, buy, type BuyOutcome } from '@/economy/actions';
@@ -29,17 +30,11 @@ import { showToast } from '@/ui/toast';
 type PackSku = 'gemas_punhado' | 'gemas_saco' | 'gemas_bau' | 'gemas_cofre';
 
 /** Shop shelf (section 04 "Loja de gemas"): volume grows with value, one seal per shelf, bonus in %. */
-const PACKS: {
-  sku: PackSku;
-  tone: keyof typeof TONES;
-  gem: GemSize | number;
-  bonus?: string;
-  tag?: string;
-}[] = [
-  { sku: 'gemas_punhado', tone: 'cyan', gem: 'md' },
-  { sku: 'gemas_saco', tone: 'green', gem: 40, bonus: '+15%' },
-  { sku: 'gemas_bau', tone: 'gold', gem: 48, bonus: '+30%', tag: copy.shop.bestSeller },
-  { sku: 'gemas_cofre', tone: 'purple', gem: 'lg', bonus: '+60%', tag: copy.shop.bestValue },
+const PACKS: { sku: PackSku; tone: keyof typeof TONES; tag?: string }[] = [
+  { sku: 'gemas_punhado', tone: 'cyan' },
+  { sku: 'gemas_saco', tone: 'green' },
+  { sku: 'gemas_bau', tone: 'gold', tag: copy.shop.bestSeller },
+  { sku: 'gemas_cofre', tone: 'purple', tag: copy.shop.bestValue },
 ];
 const TONES = {
   cyan: roles.popupTab.info,
@@ -95,7 +90,11 @@ export default function Loja() {
           step={0}
           radius={component.iconBtn.r}
           contentStyle={styles.offerIcon}>
-          <Icon name="infinity" size={component.iconBtn.md * 0.6} color={premium.s} />
+          <Icon
+            name="infinity"
+            size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
+            color={premium.s}
+          />
         </Glossy>
         <View style={styles.flex}>
           <OutlinedText variant="title" outline={premium.s} style={styles.offerTitle}>
@@ -138,26 +137,27 @@ export default function Loja() {
               onPress={() => purchase('pacote_inicial')}
             />
           </Panel>
-          <Tag label="−50%" kind="discount" style={styles.starterTag} />
+          <Tag label={copy.shop.discount(starter.discount)} kind="discount" style={styles.starterTag} />
         </View>
       )}
 
       <View>
         <SectionHeader title={copy.shop.gems} />
         <View style={styles.packs}>
-          {PACKS.map((p) => {
+          {PACKS.map((p, i) => {
             const tone = TONES[p.tone];
+            const product = PRODUCTS[p.sku];
             return (
               <View key={p.sku} style={styles.pack}>
                 <Panel material="cream" contentStyle={styles.packBody}>
                   <View style={styles.packGem}>
-                    <GemIcon size={p.gem} />
+                    <GemIcon size={hubArt.packGem[i]} />
                   </View>
                   <OutlinedText variant="counter" color={tone.s}>
                     {formatFull(PRODUCTS[p.sku].gems)}
                   </OutlinedText>
                   <OutlinedText variant="caption" color={roles.ink.soft}>
-                    {p.bonus ? copy.shop.bonus(p.bonus) : copy.packs[p.sku]}
+                    {'bonus' in product ? copy.shop.bonus(product.bonus) : copy.packs[p.sku]}
                   </OutlinedText>
                   <Button
                     label={PRODUCTS[p.sku].price}
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  offerTitle: { fontSize: hubArt.sectionTitle, lineHeight: hubArt.sectionTitle * 1.2 },
+  offerTitle: { fontSize: hubArt.sectionTitle, lineHeight: hubArt.sectionTitle * font.lineHeight.snug },
   starter: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   starterTag: { position: 'absolute', top: -space.xs, right: space.sm },
   packs: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

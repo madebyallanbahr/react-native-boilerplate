@@ -29,11 +29,12 @@ export const PRODUCTS = {
     price: economy.prices.starterPack,
     gems: economy.sources.starterPack,
     hints: 5,
+    discount: 50,
   },
   gemas_punhado: { kind: 'gems', price: economy.prices.gems1500, gems: 1500 },
-  gemas_saco: { kind: 'gems', price: 'R$ 5,90', gems: 3500 },
-  gemas_bau: { kind: 'gems', price: economy.prices.gems6500, gems: 6500 },
-  gemas_cofre: { kind: 'gems', price: economy.prices.gems18000, gems: 18000 },
+  gemas_saco: { kind: 'gems', price: 'R$ 5,90', gems: 3500, bonus: 15 },
+  gemas_bau: { kind: 'gems', price: economy.prices.gems6500, gems: 6500, bonus: 30 },
+  gemas_cofre: { kind: 'gems', price: economy.prices.gems18000, gems: 18000, bonus: 60 },
 } as const;
 
 export type Sku = keyof typeof PRODUCTS;

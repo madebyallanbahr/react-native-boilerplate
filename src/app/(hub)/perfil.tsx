@@ -27,7 +27,7 @@ export default function Perfil() {
             <ListRow
               key={g.id}
               title={g.name}
-              subtitle={`${copy.profile.level} ${lv.level} · ${copy.profile.best} ${formatFull(lv.best)}`}
+              subtitle={copy.profile.gameLine(lv.level, formatFull(lv.best))}
               icon={g.icon}
               iconTone={semantic.category[g.category]}
             />

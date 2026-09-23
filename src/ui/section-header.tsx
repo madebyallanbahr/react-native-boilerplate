@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { OutlinedText, hubArt, semantic, space } from '@/design-system';
+import { font, hubArt, OutlinedText, semantic, space } from '@/design-system';
 
 /** Hub section title with an optional count on the right (section 03 "Populares · 8 jogos"). */
 export function SectionHeader({ title, trailing }: { title: string; trailing?: string }) {
@@ -25,5 +25,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: space.xs,
   },
-  title: { fontSize: hubArt.sectionTitle, lineHeight: hubArt.sectionTitle * 1.2 },
+  title: { fontSize: hubArt.sectionTitle, lineHeight: hubArt.sectionTitle * font.lineHeight.snug },
 });

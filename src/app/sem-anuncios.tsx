@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
-import { component, Glossy, Icon, OutlinedText, roles, space } from '@/design-system';
+import { component, Glossy, hubArt, Icon, OutlinedText, pct, roles, space } from '@/design-system';
 import { buy } from '@/economy/actions';
 import { PRODUCTS } from '@/economy/config';
 import { useMonetization } from '@/state/monetization';
@@ -38,12 +38,16 @@ export default function SemAnuncios() {
           : { label: PRODUCTS.sem_anuncios.price, intent: 'premium', onPress: purchase, loading: busy }
       }>
       <Glossy tone={premium} depth="chip" radius={component.iconBtn.r} contentStyle={styles.icon}>
-        <Icon name="infinity" size={component.iconBtn.lg * 0.6} outline={premium.s} />
+        <Icon
+          name="infinity"
+          size={Math.round(component.iconBtn.lg * pct(component.iconBtn.icon))}
+          outline={premium.s}
+        />
       </Glossy>
       <View style={styles.perks}>
         {copy.removeAds.perks.map((p) => (
           <View key={p} style={styles.perk}>
-            <Icon name="circle-check" size={20} color={roles.popupTab.success.s} />
+            <Icon name="circle-check" size={hubArt.checkIcon} color={roles.popupTab.success.s} />
             <OutlinedText variant="small" style={styles.flex}>
               {p}
             </OutlinedText>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/pt-BR';
-import { Button, ListRow, OutlinedText, roles, space, Tappable, ToggleRow } from '@/design-system';
+import { Button, ListRow, OutlinedText, roles, space, ToggleRow } from '@/design-system';
 import { resetSave, restorePurchases } from '@/economy/actions';
 import { useSettings } from '@/state/settings';
 import { PopupScreen } from '@/ui/popup-screen';
@@ -50,25 +50,23 @@ export default function Ajustes() {
           icon="languages"
           iconTone={roles.info}
         />
-        <Button
-          label={copy.settings.eraseSave}
-          intent="danger"
-          size="sm"
-          fullWidth
-          onPress={() => setConfirm(true)}
-        />
-        <Tappable
-          accessibilityLabel={copy.settings.restore(copy.app.version)}
+        <ListRow
+          title={copy.settings.restore}
+          subtitle={copy.settings.version(copy.app.version)}
+          icon="rotate-ccw"
+          iconTone={roles.info}
           onPress={async () => {
             await restorePurchases();
             showToast(copy.settings.restored);
-          }}>
-          {() => (
-            <OutlinedText variant="caption" color={roles.ink.soft} style={styles.center}>
-              {copy.settings.restore(copy.app.version)}
-            </OutlinedText>
-          )}
-        </Tappable>
+          }}
+        />
+        <Button
+          label={copy.settings.eraseSave}
+          intent="danger"
+          size="md"
+          fullWidth
+          onPress={() => setConfirm(true)}
+        />
       </View>
     </PopupScreen>
   );

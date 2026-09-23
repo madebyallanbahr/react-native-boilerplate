@@ -70,6 +70,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: layout.hub.cardGap,
-    rowGap: layout.hub.rowGap + space.xxs,
+    rowGap: layout.hub.rowGap,
   },
 });

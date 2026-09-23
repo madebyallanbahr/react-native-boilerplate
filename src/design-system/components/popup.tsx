@@ -22,8 +22,11 @@ export type PopupProps = {
   onClose?: () => void;
   /** The one main action of the popup (section 05: "Um botão principal por popup"). */
   primary?: PopupAction;
-  /** Optional quieter action next to it ("AGORA NÃO", "VOLTAR"): always the secondary (wood) intent. */
-  secondary?: Omit<PopupAction, 'intent'>;
+  /**
+   * Optional second action below it: wood ("AGORA NÃO", "VOLTAR") by default, or gold when it is the
+   * alternative price of the same thing ("800 gemas" next to "▶ 24 horas").
+   */
+  secondary?: Omit<PopupAction, 'intent'> & { intent?: 'secondary' | 'purchase' };
   children: ReactNode;
 };
 
@@ -51,7 +54,7 @@ export function Popup({ title, intent = 'info', onClose, primary, secondary, chi
         {(primary || secondary) && (
           <View style={styles.actions}>
             {primary && <Button {...primary} size="md" fullWidth />}
-            {secondary && <Button {...secondary} intent="secondary" size="md" fullWidth />}
+            {secondary && <Button intent="secondary" {...secondary} size="md" fullWidth />}
           </View>
         )}
       </Glossy>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { component, space } from '@/design-system';
+import { component, hubArt, space } from '@/design-system';
 
 import { HubTopBar } from './hub-top-bar';
 
@@ -15,7 +15,7 @@ export function HubScreen({ children }: { children: ReactNode }) {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: insets.top + space.md - 2,
+          paddingTop: insets.top + hubArt.screenTop,
           paddingBottom: insets.bottom + component.nav.h + space.xl,
         },
       ]}

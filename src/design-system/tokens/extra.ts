@@ -69,6 +69,8 @@ export const roles = {
     success: semantic.feedback.success,
     info: semantic.feedback.info,
     reward: semantic.action.purchase,
+    /** Daily reward: the design draws its tab red (v2 "Popup · recompensa diária"). */
+    daily: semantic.action.danger,
   },
   /** Seals (section 05 cardStates, "Toggles, barras e chips"). */
   tag: {
@@ -191,9 +193,15 @@ export const hubArt = {
   backgroundStops: [0, 0.45, 1],
   scrim: primitives.overlay.scrim,
   sectionTitle: 18,
+  /** Top padding under the safe area and the bottom nav's distance from the edge (section 03 phone: 14). */
+  screenTop: 14,
+  navBottom: 14,
+  /** Gem size per shop pack, smallest to largest (SHOP_PACKS). */
+  packGem: [34, 40, 48, 56],
+  checkIcon: 24,
   noAdsPill: { h: 26, padX: 10 },
   settingsButton: 34,
-  resume: { w: 150 },
+  resume: { w: 150, pad: 10, gap: 6, iconGap: 6 },
   /** Panel entrance (motion "panel"): rises 28px and grows from .94. */
   panelFrom: { y: 28, scale: 0.94 },
   /** Mascot placeholder until the 440×440 art (section 11). */

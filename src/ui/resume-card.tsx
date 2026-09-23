@@ -7,10 +7,10 @@ import {
   Glossy,
   hubArt,
   Icon,
+  icon,
   OutlinedText,
   ProgressBar,
   semantic,
-  space,
   Tappable,
 } from '@/design-system';
 
@@ -37,7 +37,7 @@ export function ResumeCard({
           pressed={pressed}
           contentStyle={styles.body}>
           <View style={styles.row}>
-            <Icon name={game.icon} size={component.iconBtn.sm - space.xs} outline={tone.s} />
+            <Icon name={game.icon} size={icon.sizes.sm} outline={tone.s} />
             <OutlinedText variant="caption" outline={tone.s} numberOfLines={1} style={styles.name}>
               {game.name}
             </OutlinedText>
@@ -53,7 +53,7 @@ export function ResumeCard({
 }
 
 const styles = StyleSheet.create({
-  body: { padding: space.xs + 2, gap: space.xxs + 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs - 2 },
+  body: { padding: hubArt.resume.pad, gap: hubArt.resume.gap },
+  row: { flexDirection: 'row', alignItems: 'center', gap: hubArt.resume.iconGap },
   name: { flex: 1 },
 });

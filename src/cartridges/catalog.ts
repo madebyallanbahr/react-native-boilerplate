@@ -1,3 +1,4 @@
+import { copy } from '@/copy/pt-BR';
 import type { IconName } from '@/design-system/primitives/icon';
 import type { CategoryId } from '@/design-system/tokens';
 
@@ -17,23 +18,38 @@ export type CatalogGame = {
 };
 
 export const CATALOG: CatalogGame[] = [
-  { id: 'palavras', name: 'Palavras', category: 'palavras', icon: 'whole-word', playable: true, isNew: true },
-  { id: 'numeros', name: '2048', category: 'numeros', icon: 'layout-grid', playable: true },
-  { id: 'sudoku', name: 'Sudoku', category: 'logica', icon: 'grid-3x3', playable: false },
-  { id: 'reflexo', name: 'Reflexo', category: 'reflexo', icon: 'zap', playable: false, locked: true },
-  { id: 'paciencia', name: 'Paciência', category: 'cartas', icon: 'spade', playable: false },
-  { id: 'memoria', name: 'Memória', category: 'logica', icon: 'copy', playable: false },
-  { id: 'cruzadas', name: 'Cruzadas', category: 'palavras', icon: 'table-2', playable: false },
-  { id: 'kakuro', name: 'Kakuro', category: 'numeros', icon: 'layers', playable: false, locked: true },
+  {
+    id: 'palavras',
+    name: copy.games.palavras,
+    category: 'palavras',
+    icon: 'whole-word',
+    playable: true,
+    isNew: true,
+  },
+  { id: 'numeros', name: copy.games.numeros, category: 'numeros', icon: 'layout-grid', playable: true },
+  { id: 'sudoku', name: copy.games.sudoku, category: 'logica', icon: 'grid-3x3', playable: false },
+  {
+    id: 'reflexo',
+    name: copy.games.reflexo,
+    category: 'reflexo',
+    icon: 'zap',
+    playable: false,
+    locked: true,
+  },
+  { id: 'paciencia', name: copy.games.paciencia, category: 'cartas', icon: 'spade', playable: false },
+  { id: 'memoria', name: copy.games.memoria, category: 'logica', icon: 'copy', playable: false },
+  { id: 'cruzadas', name: copy.games.cruzadas, category: 'palavras', icon: 'table-2', playable: false },
+  {
+    id: 'kakuro',
+    name: copy.games.kakuro,
+    category: 'numeros',
+    icon: 'layers',
+    playable: false,
+    locked: true,
+  },
 ];
 
-export const CATEGORY_NAMES: Record<CategoryId, string> = {
-  palavras: 'Palavras',
-  numeros: 'Números',
-  logica: 'Lógica',
-  reflexo: 'Reflexo',
-  cartas: 'Cartas',
-};
+export const CATEGORY_NAMES: Record<CategoryId, string> = copy.categories;
 
 export const gameById = (id: string) => CATALOG.find((g) => g.id === id);
 

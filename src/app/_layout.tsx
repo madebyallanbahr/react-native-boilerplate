@@ -44,10 +44,12 @@ export default function RootLayout() {
           <Stack.Screen name="ajustes" options={popup} />
           <Stack.Screen name="gemas-insuficientes" options={popup} />
           <Stack.Screen name="anuncio-falhou" options={popup} />
+          <Stack.Screen name="liberar" options={popup} />
           <Stack.Screen name="guia" />
         </Stack>
+        {/* Inside the gate: toasts never draw over "Sem conexão". */}
+        <ToastHost />
       </NetGate>
-      <ToastHost />
     </GestureHandlerRootView>
   );
 }

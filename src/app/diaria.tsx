@@ -44,7 +44,7 @@ export default function Diaria() {
   return (
     <PopupScreen
       title={copy.daily.title}
-      intent="reward"
+      intent="daily"
       primary={
         status?.canClaim
           ? { label: copy.daily.claim, onPress: claim, loading: busy }

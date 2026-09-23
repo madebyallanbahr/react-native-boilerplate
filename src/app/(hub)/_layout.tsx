@@ -4,8 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { featuredGame } from '@/cartridges/catalog';
 import { copy } from '@/copy/pt-BR';
-import { BottomNav, space, type NavItem } from '@/design-system';
-import { dayKey } from '@/services/clock';
+import { BottomNav, hubArt, space, type NavItem } from '@/design-system';
+import { dayKey, serverNow } from '@/services/clock';
 import { useProgress } from '@/state/progress';
 import { HubBackground } from '@/ui/hub-background';
 
@@ -27,9 +27,10 @@ export default function HubLayout() {
   const lastGame = useProgress((s) => s.lastGame);
   const active = TABS.find((t) => t.href !== '/' && pathname.startsWith(String(t.href)))?.key ?? 'hub';
 
-  const select = (key: string) => {
+  const select = async (key: string) => {
     if (key === 'jogar') {
-      const id = lastGame ?? featuredGame(dayKey(Date.now())).id;
+      // Same server clock as the hub's featured card.
+      const id = lastGame ?? featuredGame(dayKey(await serverNow())).id;
       router.push({ pathname: '/partida/[jogo]', params: { jogo: id } });
       return;
     }
@@ -41,7 +42,7 @@ export default function HubLayout() {
     <View style={styles.root}>
       <HubBackground />
       <Slot />
-      <View style={[styles.nav, { bottom: insets.bottom + space.md - 2 }]}>
+      <View style={[styles.nav, { bottom: insets.bottom + hubArt.navBottom }]}>
         <BottomNav items={TABS} active={active} centerKey="jogar" onSelect={select} />
       </View>
     </View>
