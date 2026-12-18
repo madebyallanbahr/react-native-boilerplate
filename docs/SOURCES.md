@@ -4,7 +4,7 @@ Registro de 2026-12-18. Documentação consultiva, sem incorporar arte ou códig
 
 | Fonte | Aplicação |
 | --- | --- |
-| [Expo SDK 57](https://docs.expo.dev/versions/v57.0.0/) e [React Native](https://reactnative.dev/docs/performance) | Compatibilidade e perfil em release |
+| [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/) e [React Native](https://reactnative.dev/docs/performance) | Compatibilidade e perfil em release |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) e ajuda do CLI local | Ciclo de mudança, validação e arquivo |
 | [Claude Code](https://code.claude.com/docs/en/sub-agents) | Revisores locais com ferramentas restritas |
 | [Playwright](https://playwright.dev/docs/test-snapshots) e [Maestro](https://docs.maestro.dev/api-reference/commands/tapon) | Baselines por ambiente e interação nativa |
