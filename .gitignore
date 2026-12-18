@@ -41,3 +41,11 @@ example
 # generated native folders
 /ios
 /android
+
+.env*
+!.env.example
+/test-results/
+/playwright-report/
+/build/native/
+/build/orb.glb
+/signal-win.png

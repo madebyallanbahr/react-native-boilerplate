@@ -1,0 +1,14 @@
+[
+  {
+    "file": "beacon.png",
+    "author": "Template contributors",
+    "source": "scripts/generate.mjs",
+    "license": "MIT"
+  },
+  {
+    "file": "beacon.glb",
+    "author": "Template contributors",
+    "source": "scripts/generate.mjs",
+    "license": "MIT"
+  }
+]

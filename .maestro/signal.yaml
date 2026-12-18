@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+- launchApp
+- assertVisible: "Siga o sinal"
+- tapOn:
+    id: "pad-2"
+- assertVisible: "1 de 3"
+- tapOn:
+    id: "pad-3"
+- assertVisible: "0 de 3"
+- tapOn:
+    id: "pad-2"
+- tapOn:
+    id: "pad-1"
+- tapOn:
+    id: "pad-3"
+- assertVisible: "Sinal enviado"
+- takeScreenshot: signal-win
+- tapOn: "Repetir"
+- assertVisible: "0 de 3"
