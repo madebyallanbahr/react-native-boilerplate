@@ -1,0 +1,45 @@
+name: Mobile quality
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [quality, web, native]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.23.2
+          cache: npm
+      - run: npm ci
+      - if: matrix.suite == 'quality' && github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE" --to "$HEAD"
+      - if: matrix.suite == 'quality'
+        run: npm run check
+      - if: matrix.suite == 'web'
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run test:web
+      - if: failure() && matrix.suite == 'web'
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-diffs
+          path: test-results/
+          retention-days: 5
+      - if: matrix.suite == 'native'
+        run: npm run test:native

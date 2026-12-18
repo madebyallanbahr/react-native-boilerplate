@@ -1,3 +1,13 @@
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+
+## Jogos mobile
+
+Leia docs/SPEC.md antes de alterar comportamento. Para features novas use a skill local grill-me e depois game-change. Para arte use game-art. Os arquivos em .agents/skills são canônicos. Claude lê os mesmos por links em .claude/skills. Em clientes sem descoberta automática leia o SKILL.md diretamente.
+
+Os revisores em .claude/agents são consultivos e somente leitura. Quando a delegação estiver autorizada, forneça a cada um o ID e as entradas descritas no arquivo. Produto e design revisam antes do delta, engenharia, UX e arte antes da integração, QA antes do arquivo. Sem subagentes, aplique os mesmos critérios localmente. O responsável pela mudança integra os resultados e executa os testes.
+
+Mantenha regras puras em src/game, componentes reutilizáveis em src/components e composição em src/app. TypeScript estrito, imports por alias na aplicação, StyleSheet e tokens compartilhados ao repetir estilos. Evite estado React por frame. Para tempo contínuo injete passos fixos, limite recuperação e pause em AppState inativo. Grave seed e entradas ordenadas se houver sorteio. Adote outra engine só com medição e decisão no design.
+
+Execute npm run check, npm run test:web e npm run test:native. Registre lacunas conforme docs/QA.md. Nunca exponha credenciais, publique ou envie arquivos a terceiros sem autorização.
