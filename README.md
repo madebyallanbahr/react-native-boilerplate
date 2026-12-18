@@ -1,46 +1,29 @@
-# React Native Boilerplate
+# Jogos mobile com Expo 57
 
-Blank [Expo](https://expo.dev) (SDK 57) starter with expo-router, TypeScript, light/dark theme helpers (`ThemedText`, `ThemedView`, `useTheme`) and the React Compiler enabled.
+Template React Native 0.86, Expo Router e TypeScript. A rota inicial demonstra uma partida offline por turnos. Para trocar o exemplo, substitua a regra em `src/game`, componha a tela em `src/app` e atualize os testes e documentos do exemplo na mesma mudança. Os helpers de tema continuam disponíveis.
 
-## Get started
+Use Node 22.23.2 e npm. Após clonar, execute na raiz:
 
-1. Install dependencies
+```sh
+npm ci
+npm start
+```
 
-   ```bash
-   npm install
-   ```
+Use `npm run web`, `npm run android` ou `npm run ios` para abrir o alvo configurado. Para validar:
 
-2. Start the app
+```sh
+npm run check
+npx playwright install --with-deps chromium --only-shell
+npm run test:web
+npm run test:native
+```
 
-   ```bash
-   npx expo start
-   ```
+Comece por [produto](docs/PRD.md), [design](docs/GDD.md), [fluxo OpenSpec](docs/SPEC.md) e [tarefas](docs/TASKS.md). Consulte [agentes](AGENTS.md), [arte e licenças](docs/ART.md), [QA e smoke real](docs/QA.md) e [fontes](docs/SOURCES.md). Use [modelos](docs/templates) ao iniciar outro jogo.
 
-In the output, you'll find options to open the app in a
+## Entrega
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+A CI Mobile quality verifica PRs para main e pushes em main. Exija quality, web e native na proteção da branch. Em PRs, commitlint verifica os commits. Para testar localmente use `npx commitlint --from origin/main --to HEAD`. Preserve o formato também no squash.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Use `fix(game): corrigir reinício` para patch, `feat(game): incluir combo` para minor e `feat(api)!: alterar formato de replay` com rodapé `BREAKING CHANGE: ...` para major. Mantenha a versão inicial do manifesto coerente com o aplicativo ao reutilizar o template.
 
-## Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Com autorização de publicação, execute Release Please manualmente em main após CI verde e smoke aprovado. A primeira execução pode abrir uma PR de versão com CHANGELOG, package, lock e expo.version. Permita criação de PRs pelo Actions nas configurações do repositório. Eventos criados com GITHUB_TOKEN podem não iniciar a CI. Confirme os checks e, se necessário, faça um push humano de revisão na PR antes do merge. Confira os três números de versão, notas e migração. Após merge, uma nova execução pode criar tag e GitHub Release. Não há publicação nas lojas. Para distribuição configure identificadores únicos, assinatura e números de build à parte.

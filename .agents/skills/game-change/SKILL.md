@@ -1,0 +1,6 @@
+---
+name: game-change
+description: Planejar, implementar, revisar ou arquivar uma mudança de gameplay deste template com OpenSpec.
+---
+
+Consulte AGENTS.md e docs/SPEC.md. Localize o ID em specs e changes antes de criar outro. Para uma feature nova resolva dúvidas com grill-me. Gere os artefatos na ordem indicada pelo CLI, cubra erro e retomada. Implemente a menor transição pura, depois controle e feedback. Execute docs/QA.md. Anexe ao ID comandos, plataforma, resultado e bloqueios. Arquive apenas tarefas realmente aceitas e confira o diff da especificação consolidada.

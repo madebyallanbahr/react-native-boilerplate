@@ -1,0 +1,11 @@
+schema: spec-driven
+context: |
+  Escreva em português. Preserve os cabeçalhos do schema.
+  Expo 57, jogo offline. Consulte docs/SPEC.md para localizar IDs.
+rules:
+  proposal:
+    - Referencie o objetivo no PRD, a decisão no GDD e as exclusões.
+  specs:
+    - Use IDs estáveis, SHALL e cenários WHEN/THEN incluindo falhas.
+  tasks:
+    - Inclua testes por ID, revisão de acessibilidade e evidências por plataforma.
