@@ -1,7 +1,7 @@
 schema: spec-driven
 context: |
   Escreva em português. Preserve os cabeçalhos do schema.
-  Expo 57, jogo offline. Consulte docs/SPEC.md para localizar IDs.
+  Expo 58, jogo offline. Consulte docs/SPEC.md para localizar IDs.
 rules:
   proposal:
     - Referencie o objetivo no PRD, a decisão no GDD e as exclusões.
