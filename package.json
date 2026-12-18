@@ -54,9 +54,9 @@
     "assets:generate": "node scripts/generate.mjs",
     "assets:check": "node scripts/assets.mjs",
     "spec": "openspec validate --all --strict",
-    "check": "npm run lint && npm run typecheck && npm test && npm run assets:check && npm run spec",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run assets:check && pnpm run spec",
     "web:build": "expo export --platform web --max-workers 2",
-    "test:web": "npm run web:build && playwright test",
+    "test:web": "pnpm run web:build && playwright test",
     "test:native": "expo export --platform android --platform ios --output-dir build/native --max-workers 2 && node scripts/budget.mjs",
     "smoke": "maestro test .maestro/signal.yaml"
   },
@@ -64,12 +64,5 @@
   "engines": {
     "node": ">=22.20.0"
   },
-  "overrides": {
-    "skills": {
-      "tar": "^8.1.9"
-    },
-    "@expo/fingerprint": {
-      "minimatch": "^11.0.18"
-    }
-  }
+  "packageManager": "pnpm@12.9.1"
 }
